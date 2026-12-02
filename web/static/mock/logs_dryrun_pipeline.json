@@ -1,0 +1,11 @@
+{
+  "data": {
+    "name": "pipeline",
+    "total_lines": 1,
+    "lines": [
+      "[dryrun] pipeline log sample"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

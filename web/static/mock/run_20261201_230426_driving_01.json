@@ -1,0 +1,256 @@
+{
+  "data": {
+    "run_id": "20261201_230426_driving_01",
+    "status": "success",
+    "dry_run": false,
+    "summary": {
+      "schema_version": "1.0",
+      "run_id": "20261201_230426_driving_01",
+      "started_at": "2026-12-01T14:04:27.010257+00:00",
+      "finished_at": "2026-12-01T14:05:50.640481+00:00",
+      "status": "success",
+      "steps": {
+        "video_check": {
+          "status": "ok",
+          "duration_s": 0.501,
+          "returncode": 0
+        },
+        "yolo": {
+          "status": "ok",
+          "duration_s": 13.635,
+          "returncode": 0,
+          "log": "logs/yolo.log"
+        },
+        "gpu_release_after_yolo": {
+          "status": "ok",
+          "duration_s": 0.057,
+          "memory_used_mib": 3649.0,
+          "threshold_mib": 4125.0,
+          "error": null
+        },
+        "inkling": {
+          "status": "ok",
+          "duration_s": 73.784,
+          "returncode": 0,
+          "log": "logs/inkling.log"
+        },
+        "gpu_release_after_inkling": {
+          "status": "ok",
+          "duration_s": 0.075,
+          "memory_used_mib": 3591.0,
+          "threshold_mib": 4125.0,
+          "error": null
+        }
+      },
+      "timing": {
+        "total_s": 88.272,
+        "yolo_model_load_s": 0.1378,
+        "yolo_inference_s": 9.8497,
+        "yolo_step_s": 13.635,
+        "inkling_model_load_s": 38.2818,
+        "inkling_inference_s": 23.3237,
+        "inkling_step_s": 73.784
+      },
+      "gpu": {
+        "baseline_mib": 3613.0,
+        "yolo_peak_mib": 4418.0,
+        "inkling_peak_mib": 31175,
+        "after_yolo_mib": 3649.0,
+        "after_inkling_mib": 3591.0
+      }
+    },
+    "run_config": {
+      "schema_version": "1.0",
+      "run_id": "20261201_230426_driving_01",
+      "started_at": "2026-12-01T14:04:27.010257+00:00",
+      "video": "samples/driving_01.mp4",
+      "model": "yolo11n.pt",
+      "classes": "person,bicycle,car,motorcycle,bus,truck",
+      "conf": 0.4,
+      "iou": 0.5,
+      "imgsz": 640,
+      "max_keyframes": 5,
+      "yolo_device": "0",
+      "inkling_model": "thinkingmachines/Inkling-2-Mini",
+      "inkling_max_new_tokens": 512,
+      "max_model_len": 4096,
+      "gpu_memory_utilization": 0.86,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "dry_run": false
+    },
+    "model_meta": {
+      "yolo": {
+        "weights": "yolo11n.pt",
+        "device": "0",
+        "imgsz": 640,
+        "conf": 0.4,
+        "iou": 0.5,
+        "tracker": "bytetrack.yaml",
+        "classes": {
+          "0": "person",
+          "1": "bicycle",
+          "2": "car",
+          "3": "motorcycle",
+          "5": "bus",
+          "7": "truck"
+        }
+      },
+      "inkling": {
+        "model": {
+          "model_id": "thinkingmachines/Inkling-2-Mini",
+          "engine": "vllm",
+          "engine_version": "0.34.1rc1.dev457+g08c86d273",
+          "max_model_len": 4096,
+          "gpu_memory_utilization": 0.86,
+          "max_new_tokens": 512,
+          "reasoning_effort": "none",
+          "temperature": 0.2
+        },
+        "model_load_count": 1,
+        "model_load_s": 38.2818,
+        "total_inference_s": 23.3237,
+        "gpu": {
+          "torch_max_allocated_mib": 20000.95,
+          "nvidia_smi_baseline_mib": 3616,
+          "nvidia_smi_peak_mib": 31175
+        },
+        "truncated_count": 0,
+        "parse_failed_count": 0,
+        "error_count": 0,
+        "skipped_count": 0,
+        "frame_count": 5
+      }
+    },
+    "validation": {
+      "detections": [],
+      "keyframes": [],
+      "descriptions": [],
+      "summary": []
+    },
+    "video": {
+      "path": "samples/driving_01.mp4",
+      "abs_path": "/mnt/d/Programming/cctv_project/samples/driving_01.mp4",
+      "width": 1164,
+      "height": 874,
+      "fps": 20.0004,
+      "duration_s": 29.999,
+      "frame_count": 600,
+      "available": false,
+      "url": null
+    },
+    "stats_view": {
+      "tracker_unique_ids": 122,
+      "per_class": [
+        {
+          "class": "car",
+          "detections": 3097,
+          "ids_seen_as_class": 120,
+          "majority_id_count": 119
+        },
+        {
+          "class": "truck",
+          "detections": 21,
+          "ids_seen_as_class": 8,
+          "majority_id_count": 2
+        },
+        {
+          "class": "person",
+          "detections": 1,
+          "ids_seen_as_class": 1,
+          "majority_id_count": 1
+        }
+      ],
+      "class_id_sum": 129,
+      "multi_class_id_count": 7,
+      "multi_class_ids": [
+        {
+          "track_id": 6,
+          "classes": {
+            "car": 90,
+            "truck": 4
+          },
+          "first_frame": 0,
+          "last_frame": 97,
+          "frames_seen": 94
+        },
+        {
+          "track_id": 25,
+          "classes": {
+            "truck": 3,
+            "car": 2
+          },
+          "first_frame": 22,
+          "last_frame": 26,
+          "frames_seen": 5
+        },
+        {
+          "track_id": 30,
+          "classes": {
+            "car": 4,
+            "truck": 1
+          },
+          "first_frame": 29,
+          "last_frame": 33,
+          "frames_seen": 5
+        },
+        {
+          "track_id": 36,
+          "classes": {
+            "car": 13,
+            "truck": 6
+          },
+          "first_frame": 34,
+          "last_frame": 52,
+          "frames_seen": 19
+        },
+        {
+          "track_id": 44,
+          "classes": {
+            "car": 82,
+            "truck": 1
+          },
+          "first_frame": 42,
+          "last_frame": 125,
+          "frames_seen": 83
+        },
+        {
+          "track_id": 67,
+          "classes": {
+            "car": 32,
+            "truck": 2
+          },
+          "first_frame": 116,
+          "last_frame": 150,
+          "frames_seen": 34
+        },
+        {
+          "track_id": 74,
+          "classes": {
+            "car": 3,
+            "truck": 2
+          },
+          "first_frame": 122,
+          "last_frame": 128,
+          "frames_seen": 5
+        }
+      ],
+      "majority_class_counts": {
+        "car": 119,
+        "truck": 2,
+        "person": 1
+      },
+      "short_tracks_le_5": 36,
+      "track_length": {
+        "min": 1,
+        "median": 10.0,
+        "max": 508
+      },
+      "detections_without_track_id": 0,
+      "frames_processed": 600,
+      "frames_with_detections": 595,
+      "total_detections": 3119
+    }
+  },
+  "warnings": []
+}

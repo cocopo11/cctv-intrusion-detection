@@ -1,0 +1,284 @@
+{
+  "data": [
+    {
+      "index": 0,
+      "frame_index": 60,
+      "time_s": 3.0,
+      "raw_image": "keyframes/raw/kf_00_f000060.jpg",
+      "review_image": "keyframes/review/kf_00_f000060.jpg",
+      "raw_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%231e293b%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20RAW%20kf_00%20%28frame%3D60%2C%20t%3D3.000s%29%3C/text%3E%3C/svg%3E",
+      "review_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%230f172a%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20REVIEW%20kf_00%20%28frame%3D60%2C%20t%3D3.000s%29%3C/text%3E%3C/svg%3E",
+      "detection_count": 7,
+      "detections": [
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.86,
+          "bbox_xyxy": [
+            746.3,
+            332.5,
+            1032.1,
+            522.4
+          ],
+          "track_id": 6
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.8205,
+          "bbox_xyxy": [
+            288.3,
+            378.5,
+            378.6,
+            445.1
+          ],
+          "track_id": 5
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.8056,
+          "bbox_xyxy": [
+            654.8,
+            386.3,
+            708.1,
+            428.4
+          ],
+          "track_id": 26
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.7915,
+          "bbox_xyxy": [
+            1035.6,
+            367.5,
+            1161.5,
+            510.7
+          ],
+          "track_id": 50
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.6869,
+          "bbox_xyxy": [
+            562.1,
+            385.9,
+            608.9,
+            425.3
+          ],
+          "track_id": 1
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.6787,
+          "bbox_xyxy": [
+            441.7,
+            385.4,
+            484.9,
+            414.3
+          ],
+          "track_id": 44
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.4135,
+          "bbox_xyxy": [
+            22.2,
+            411.9,
+            55.6,
+            432.1
+          ],
+          "track_id": 49
+        }
+      ],
+      "inkling": {
+        "status": "ok",
+        "observation": "흐린 날씨의 도시 교차로 전방을 바라보는 차량 내부 시점 영상이다. 빨간 차량이 좌측 차선에 정차/저속 주행 중이고, 우측에는 흰색 SUV가 앞서 주행 중이다.",
+        "review_notes": "YOLO 7건은 대체로 대응된다. 빨간 차량 언급 시 좌측 #2 / track_id=5와 원본 이미지 좌표를 대조해 확인해야 한다.",
+        "parse_status": "ok",
+        "parse_error": null,
+        "finish_reason": "stop",
+        "truncated": false,
+        "prompt_tokens": 1321,
+        "generated_tokens": 380,
+        "inference_s": 4.5,
+        "raw_output": "{\"observation\": \"흐린 날씨의 도시 교차로 전방을 바라보는 차량 내부 시점 영상이다. 빨간 차량이 좌측 차선에 정차/저속 주행 중이고, 우측에는 흰색 SUV가 앞서 주행 중이다.\", \"review_notes\": \"YOLO 7건은 대체로 대응된다. 빨간 차량 언급 시 좌측 #2 / track_id=5와 원본 이미지 좌표를 대조해 확인해야 한다.\"}<|end_message|>",
+        "prompt": "MOCK prompt for kf_00",
+        "error": null
+      }
+    },
+    {
+      "index": 1,
+      "frame_index": 180,
+      "time_s": 9.0,
+      "raw_image": "keyframes/raw/kf_01_f000180.jpg",
+      "review_image": "keyframes/review/kf_01_f000180.jpg",
+      "raw_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%231e293b%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20RAW%20kf_01%20%28frame%3D180%2C%20t%3D9.000s%29%3C/text%3E%3C/svg%3E",
+      "review_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%230f172a%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20REVIEW%20kf_01%20%28frame%3D180%2C%20t%3D9.000s%29%3C/text%3E%3C/svg%3E",
+      "detection_count": 2,
+      "detections": [
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.8392,
+          "bbox_xyxy": [
+            733.1,
+            371.0,
+            860.2,
+            456.9
+          ],
+          "track_id": 26
+        },
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.7784,
+          "bbox_xyxy": [
+            886.5,
+            377.8,
+            971.2,
+            446.5
+          ],
+          "track_id": 120
+        }
+      ],
+      "inkling": {
+        "status": "ok",
+        "observation": "안개 낀 낮 도로 전방 시점이며 좌측 속도제한 40 표지판과 양쪽 주차 차량들이 보인다.",
+        "review_notes": "우측 주차 차량 및 전방 차량과 안전거리 확보 여부를 확인해야 한다.",
+        "parse_status": "ok",
+        "parse_error": null,
+        "finish_reason": "stop",
+        "truncated": false,
+        "prompt_tokens": 1291,
+        "generated_tokens": 395,
+        "inference_s": 4.9,
+        "raw_output": "{\"observation\": \"안개 낀 낮 도로 전방 시점이며 좌측 속도제한 40 표지판과 양쪽 주차 차량들이 보인다.\", \"review_notes\": \"우측 주차 차량 및 전방 차량과 안전거리 확보 여부를 확인해야 한다.\"}<|end_message|>",
+        "prompt": "MOCK prompt for kf_01",
+        "error": null
+      }
+    },
+    {
+      "index": 2,
+      "frame_index": 300,
+      "time_s": 15.0,
+      "raw_image": "keyframes/raw/kf_02_f000300.jpg",
+      "review_image": "keyframes/review/kf_02_f000300.jpg",
+      "raw_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%231e293b%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20RAW%20kf_02%20%28frame%3D300%2C%20t%3D15.000s%29%3C/text%3E%3C/svg%3E",
+      "review_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%230f172a%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20REVIEW%20kf_02%20%28frame%3D300%2C%20t%3D15.000s%29%3C/text%3E%3C/svg%3E",
+      "detection_count": 1,
+      "detections": [
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.8265,
+          "bbox_xyxy": [
+            681.5,
+            371.6,
+            774.4,
+            437.4
+          ],
+          "track_id": 1
+        }
+      ],
+      "inkling": {
+        "status": "ok",
+        "observation": "앞쪽 차선에 흰색 세단이 주행 중이고 도로 양쪽에 주차 차량들이 보인다.",
+        "review_notes": "원거리 작은 차량의 누락 가능성을 원본 이미지로 확인해야 한다.",
+        "parse_status": "ok",
+        "parse_error": null,
+        "finish_reason": "stop",
+        "truncated": false,
+        "prompt_tokens": 1261,
+        "generated_tokens": 410,
+        "inference_s": 5.3,
+        "raw_output": "{\"observation\": \"앞쪽 차선에 흰색 세단이 주행 중이고 도로 양쪽에 주차 차량들이 보인다.\", \"review_notes\": \"원거리 작은 차량의 누락 가능성을 원본 이미지로 확인해야 한다.\"}<|end_message|>",
+        "prompt": "MOCK prompt for kf_02",
+        "error": null
+      }
+    },
+    {
+      "index": 3,
+      "frame_index": 420,
+      "time_s": 21.0,
+      "raw_image": "keyframes/raw/kf_03_f000420.jpg",
+      "review_image": "keyframes/review/kf_03_f000420.jpg",
+      "raw_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%231e293b%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20RAW%20kf_03%20%28frame%3D420%2C%20t%3D21.000s%29%3C/text%3E%3C/svg%3E",
+      "review_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%230f172a%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20REVIEW%20kf_03%20%28frame%3D420%2C%20t%3D21.000s%29%3C/text%3E%3C/svg%3E",
+      "detection_count": 1,
+      "detections": [
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.9105,
+          "bbox_xyxy": [
+            833.3,
+            365.7,
+            1159.3,
+            528.9
+          ],
+          "track_id": 1
+        }
+      ],
+      "inkling": {
+        "status": "ok",
+        "observation": "다차로 도로 전방에 여러 차량이 주행 중이며 오른쪽 차선에 은색 세단이 가까이 주행한다.",
+        "review_notes": "오른쪽 근접 차량(#1)의 차선 유지와 전방 간격을 확인해야 한다.",
+        "parse_status": "ok",
+        "parse_error": null,
+        "finish_reason": "stop",
+        "truncated": false,
+        "prompt_tokens": 1231,
+        "generated_tokens": 425,
+        "inference_s": 5.7,
+        "raw_output": "{\"observation\": \"다차로 도로 전방에 여러 차량이 주행 중이며 오른쪽 차선에 은색 세단이 가까이 주행한다.\", \"review_notes\": \"오른쪽 근접 차량(#1)의 차선 유지와 전방 간격을 확인해야 한다.\"}<|end_message|>",
+        "prompt": "MOCK prompt for kf_03",
+        "error": null
+      }
+    },
+    {
+      "index": 4,
+      "frame_index": 540,
+      "time_s": 27.0,
+      "raw_image": "keyframes/raw/kf_04_f000540.jpg",
+      "review_image": "keyframes/review/kf_04_f000540.jpg",
+      "raw_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%231e293b%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20RAW%20kf_04%20%28frame%3D540%2C%20t%3D27.000s%29%3C/text%3E%3C/svg%3E",
+      "review_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%230f172a%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20REVIEW%20kf_04%20%28frame%3D540%2C%20t%3D27.000s%29%3C/text%3E%3C/svg%3E",
+      "detection_count": 1,
+      "detections": [
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.8841,
+          "bbox_xyxy": [
+            710.2,
+            368.0,
+            890.5,
+            470.1
+          ],
+          "track_id": 1
+        }
+      ],
+      "inkling": {
+        "status": "ok",
+        "observation": "전방 차선 주행 장면으로 선행 차량과 가로수가 보인다.",
+        "review_notes": "트랙 일관성과 원거리 소형 객체 탐지 상태를 확인해야 한다.",
+        "parse_status": "ok",
+        "parse_error": null,
+        "finish_reason": "stop",
+        "truncated": false,
+        "prompt_tokens": 1201,
+        "generated_tokens": 440,
+        "inference_s": 6.1,
+        "raw_output": "{\"observation\": \"전방 차선 주행 장면으로 선행 차량과 가로수가 보인다.\", \"review_notes\": \"트랙 일관성과 원거리 소형 객체 탐지 상태를 확인해야 한다.\"}<|end_message|>",
+        "prompt": "MOCK prompt for kf_04",
+        "error": null
+      }
+    }
+  ],
+  "warnings": []
+}

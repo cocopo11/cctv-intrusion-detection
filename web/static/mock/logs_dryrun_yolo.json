@@ -1,0 +1,11 @@
+{
+  "data": {
+    "name": "yolo",
+    "total_lines": 1,
+    "lines": [
+      "[dryrun] yolo log sample"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

@@ -1,0 +1,35 @@
+{
+  "data": {
+    "run_id": "dryrun",
+    "available": true,
+    "storage_file": "reviews/human_reviews.json",
+    "progress": {
+      "total_keyframes": 1,
+      "decided_count": 0,
+      "status_input_count": 0,
+      "status_input_pct": 0.0,
+      "progress_pct": 0.0,
+      "completed_count": 0,
+      "completed_pct": 0.0,
+      "counts": {
+        "unreviewed": 1,
+        "reviewed": 0,
+        "needs_fix": 0,
+        "on_hold": 0
+      }
+    },
+    "items": [
+      {
+        "run_id": "dryrun",
+        "keyframe_index": 0,
+        "frame_index": 60,
+        "time_s": 3.0,
+        "status": "unreviewed",
+        "memo": "",
+        "updated_at": null,
+        "saved": false
+      }
+    ]
+  },
+  "warnings": []
+}

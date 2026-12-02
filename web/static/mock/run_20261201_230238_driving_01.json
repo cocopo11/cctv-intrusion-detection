@@ -1,0 +1,104 @@
+{
+  "data": {
+    "run_id": "20261201_230238_driving_01",
+    "status": "failed",
+    "dry_run": false,
+    "summary": {
+      "schema_version": "1.0",
+      "run_id": "20261201_230238_driving_01",
+      "started_at": "2026-12-01T14:02:38.208009+00:00",
+      "finished_at": "2026-12-01T14:02:42.251763+00:00",
+      "status": "failed",
+      "steps": {
+        "video_check": {
+          "status": "ok",
+          "duration_s": 0.513,
+          "returncode": 0
+        },
+        "yolo": {
+          "status": "failed",
+          "duration_s": 3.343,
+          "returncode": 1,
+          "log": "logs/yolo.log",
+          "error": "exit code 1"
+        },
+        "gpu_release_after_yolo": {
+          "status": "ok",
+          "duration_s": 0.057,
+          "memory_used_mib": 3649.0,
+          "threshold_mib": 4117.0,
+          "error": null
+        },
+        "inkling": {
+          "status": "skipped",
+          "duration_s": 0.0
+        },
+        "gpu_release_after_inkling": {
+          "status": "skipped",
+          "duration_s": 0.0
+        }
+      },
+      "timing": {
+        "total_s": 4.044,
+        "yolo_model_load_s": null,
+        "yolo_inference_s": null,
+        "yolo_step_s": 3.343,
+        "inkling_model_load_s": null,
+        "inkling_inference_s": null,
+        "inkling_step_s": 0.0
+      },
+      "gpu": {
+        "baseline_mib": 3605.0,
+        "yolo_peak_mib": null,
+        "inkling_peak_mib": null,
+        "after_yolo_mib": 3649.0,
+        "after_inkling_mib": null
+      }
+    },
+    "run_config": {
+      "schema_version": "1.0",
+      "run_id": "20261201_230238_driving_01",
+      "started_at": "2026-12-01T14:04:27.010257+00:00",
+      "video": "samples/driving_01.mp4",
+      "model": "yolo11n.pt",
+      "classes": "person,bicycle,car,motorcycle,bus,truck",
+      "conf": 0.4,
+      "iou": 0.5,
+      "imgsz": 640,
+      "max_keyframes": 5,
+      "yolo_device": "0",
+      "inkling_model": "thinkingmachines/Inkling-2-Mini",
+      "inkling_max_new_tokens": 512,
+      "max_model_len": 4096,
+      "gpu_memory_utilization": 0.86,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "dry_run": false
+    },
+    "model_meta": {
+      "yolo": null,
+      "inkling": null
+    },
+    "validation": {
+      "detections": [],
+      "keyframes": [],
+      "descriptions": [],
+      "summary": []
+    },
+    "video": {
+      "path": "samples/driving_01.mp4",
+      "abs_path": "/mnt/d/Programming/cctv_project/samples/driving_01.mp4",
+      "width": 1164,
+      "height": 874,
+      "fps": 20.0004,
+      "duration_s": 29.999,
+      "frame_count": 600,
+      "available": false,
+      "url": null
+    },
+    "stats_view": null
+  },
+  "warnings": [
+    "detections.json이 없어 통계를 생성하지 못했습니다."
+  ]
+}

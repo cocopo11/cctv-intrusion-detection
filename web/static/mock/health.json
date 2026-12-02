@@ -1,0 +1,17 @@
+{
+  "data": {
+    "status": "ok",
+    "runs_root": "runs/drive_review",
+    "reviews_root": "runs/reviews",
+    "uploads_root": "runs/uploads",
+    "jobs_db": "runs/jobs/jobs.sqlite3",
+    "upload_limits": {
+      "max_upload_mb": 200,
+      "max_video_duration_s": 180,
+      "allowed_extensions": [".mp4"]
+    },
+    "model_loaded": false,
+    "loaded_heavy_modules": []
+  },
+  "warnings": []
+}

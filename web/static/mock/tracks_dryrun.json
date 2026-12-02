@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "track_id": 6,
+      "classes": {
+        "car": 10
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 0,
+      "last_frame": 9,
+      "first_time_s": 0.0,
+      "last_time_s": 0.45,
+      "frames_seen": 10,
+      "detections_count": 10,
+      "max_conf": 0.86
+    }
+  ],
+  "warnings": []
+}

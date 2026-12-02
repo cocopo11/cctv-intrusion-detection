@@ -1,0 +1,11 @@
+{
+  "data": {
+    "name": "inkling",
+    "total_lines": 1,
+    "lines": [
+      "[dryrun] inkling log sample"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

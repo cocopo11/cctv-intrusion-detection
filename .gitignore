@@ -6,26 +6,44 @@ __pycache__/
 
 # Virtual environment
 venv/
+.venv/
 
 # Environment variables
 .env
 
 # YOLO / model weights
 *.pt
+*.safetensors
+*.onnx
+*.engine
 
-# Videos
+# Videos and generated sample metadata
 *.mp4
 *.avi
 *.mov
 *.mkv
+*.hevc
+*.h264
+*.webm
+samples/*.json
 
-# Runtime outputs
+# Runtime outputs, job DBs, logs, and process locks
 runs/
 snapshots/
 alerts.json
 zone.json
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.pid
+*.lock
 
 # OS / Editor
 .DS_Store
 .vscode/
 .idea/
+
+# Local development status and agent checkpoints
+docs/development_status.md
+docs/checkpoints/

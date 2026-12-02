@@ -1,0 +1,162 @@
+{
+  "data": {
+    "run_id": "dryrun",
+    "status": "success",
+    "dry_run": true,
+    "summary": {
+      "schema_version": "1.0",
+      "run_id": "dryrun",
+      "started_at": "2026-12-01T14:02:09.170881+00:00",
+      "finished_at": "2026-12-01T14:02:15.585770+00:00",
+      "status": "success",
+      "steps": {
+        "video_check": {
+          "status": "ok",
+          "duration_s": 0.484,
+          "returncode": 0
+        },
+        "yolo": {
+          "status": "ok",
+          "duration_s": 5.432,
+          "returncode": 0,
+          "log": "logs/yolo.log"
+        },
+        "gpu_release_after_yolo": {
+          "status": "skipped",
+          "duration_s": 0.0
+        },
+        "inkling": {
+          "status": "ok",
+          "duration_s": 0.49,
+          "returncode": 0,
+          "log": "logs/inkling.log"
+        },
+        "gpu_release_after_inkling": {
+          "status": "skipped",
+          "duration_s": 0.0
+        }
+      },
+      "timing": {
+        "total_s": 6.415,
+        "yolo_model_load_s": 0.12,
+        "yolo_inference_s": 4.1,
+        "yolo_step_s": 5.432,
+        "inkling_model_load_s": 0.0,
+        "inkling_inference_s": 0.0,
+        "inkling_step_s": 0.49
+      },
+      "gpu": {
+        "baseline_mib": null,
+        "yolo_peak_mib": null,
+        "inkling_peak_mib": null,
+        "after_yolo_mib": null,
+        "after_inkling_mib": null
+      }
+    },
+    "run_config": {
+      "schema_version": "1.0",
+      "run_id": "dryrun",
+      "started_at": "2026-12-01T14:04:27.010257+00:00",
+      "video": "samples/driving_01.mp4",
+      "model": "yolo11n.pt",
+      "classes": "person,bicycle,car,motorcycle,bus,truck",
+      "conf": 0.4,
+      "iou": 0.5,
+      "imgsz": 640,
+      "max_keyframes": 5,
+      "yolo_device": "cpu",
+      "inkling_model": "thinkingmachines/Inkling-2-Mini",
+      "inkling_max_new_tokens": 512,
+      "max_model_len": 4096,
+      "gpu_memory_utilization": 0.86,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "dry_run": true
+    },
+    "model_meta": {
+      "yolo": {
+        "weights": "yolo11n.pt",
+        "device": "cpu",
+        "imgsz": 640,
+        "conf": 0.4,
+        "iou": 0.5,
+        "tracker": "bytetrack.yaml",
+        "classes": {
+          "2": "car"
+        }
+      },
+      "inkling": {
+        "model": {
+          "model_id": "thinkingmachines/Inkling-2-Mini",
+          "engine": "vllm",
+          "engine_version": "dry-run",
+          "max_model_len": 4096,
+          "gpu_memory_utilization": 0.86,
+          "max_new_tokens": 512,
+          "reasoning_effort": "none",
+          "temperature": 0.2
+        },
+        "model_load_count": 0,
+        "model_load_s": 0.0,
+        "total_inference_s": 0.0,
+        "gpu": {
+          "torch_max_allocated_mib": null,
+          "nvidia_smi_baseline_mib": null,
+          "nvidia_smi_peak_mib": null
+        },
+        "truncated_count": 0,
+        "parse_failed_count": 0,
+        "error_count": 0,
+        "skipped_count": 1,
+        "frame_count": 1
+      }
+    },
+    "validation": {
+      "detections": [],
+      "keyframes": [],
+      "descriptions": [],
+      "summary": []
+    },
+    "video": {
+      "path": "samples/driving_01.mp4",
+      "abs_path": "/mnt/d/Programming/cctv_project/samples/driving_01.mp4",
+      "width": 1164,
+      "height": 874,
+      "fps": 20.0004,
+      "duration_s": 29.999,
+      "frame_count": 600,
+      "available": false,
+      "url": null
+    },
+    "stats_view": {
+      "tracker_unique_ids": 12,
+      "per_class": [
+        {
+          "class": "car",
+          "detections": 120,
+          "ids_seen_as_class": 12,
+          "majority_id_count": 12
+        }
+      ],
+      "class_id_sum": 12,
+      "multi_class_id_count": 0,
+      "multi_class_ids": [],
+      "majority_class_counts": {
+        "car": 119,
+        "truck": 2,
+        "person": 1
+      },
+      "short_tracks_le_5": 36,
+      "track_length": {
+        "min": 1,
+        "median": 10.0,
+        "max": 508
+      },
+      "detections_without_track_id": 0,
+      "frames_processed": 600,
+      "frames_with_detections": 595,
+      "total_detections": 120
+    }
+  },
+  "warnings": []
+}

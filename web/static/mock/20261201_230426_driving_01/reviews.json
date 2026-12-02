@@ -1,0 +1,75 @@
+{
+  "data": {
+    "run_id": "20261201_230426_driving_01",
+    "available": true,
+    "storage_file": "reviews/human_reviews.json",
+    "progress": {
+      "total_keyframes": 5,
+      "decided_count": 3,
+      "status_input_count": 3,
+      "status_input_pct": 60.0,
+      "progress_pct": 60.0,
+      "completed_count": 1,
+      "completed_pct": 20.0,
+      "counts": {
+        "unreviewed": 2,
+        "reviewed": 1,
+        "needs_fix": 1,
+        "on_hold": 1
+      }
+    },
+    "items": [
+      {
+        "run_id": "20261201_230426_driving_01",
+        "keyframe_index": 0,
+        "frame_index": 60,
+        "time_s": 3.0,
+        "status": "reviewed",
+        "memo": "좌측 빨간 차량(#2, track_id=5)은 YOLO 탐지 정상 확인. Inkling 메모 참고 후 사람 확인 완료.",
+        "updated_at": "2026-12-02T02:50:00+00:00",
+        "saved": true
+      },
+      {
+        "run_id": "20261201_230426_driving_01",
+        "keyframe_index": 1,
+        "frame_index": 180,
+        "time_s": 9.0,
+        "status": "needs_fix",
+        "memo": "좌측 원거리 주차 차량 일부 누락 의심으로 수정 필요 표시.",
+        "updated_at": "2026-12-02T02:51:00+00:00",
+        "saved": true
+      },
+      {
+        "run_id": "20261201_230426_driving_01",
+        "keyframe_index": 2,
+        "frame_index": 300,
+        "time_s": 15.0,
+        "status": "on_hold",
+        "memo": "원거리 소형 차량(#3) 경계 확인 보류.",
+        "updated_at": "2026-12-02T02:52:00+00:00",
+        "saved": true
+      },
+      {
+        "run_id": "20261201_230426_driving_01",
+        "keyframe_index": 3,
+        "frame_index": 420,
+        "time_s": 21.0,
+        "status": "unreviewed",
+        "memo": "",
+        "updated_at": null,
+        "saved": false
+      },
+      {
+        "run_id": "20261201_230426_driving_01",
+        "keyframe_index": 4,
+        "frame_index": 540,
+        "time_s": 27.0,
+        "status": "unreviewed",
+        "memo": "",
+        "updated_at": null,
+        "saved": false
+      }
+    ]
+  },
+  "warnings": []
+}

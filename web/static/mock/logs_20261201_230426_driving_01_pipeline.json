@@ -1,0 +1,14 @@
+{
+  "data": {
+    "name": "pipeline",
+    "total_lines": 4,
+    "lines": [
+      "[23:04:27] pipeline start run_id=20261201_230426_driving_01",
+      "[23:04:41] yolo ok duration=13.635s",
+      "[23:05:50] inkling ok duration=73.784s",
+      "[23:05:50] pipeline finished status=success"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

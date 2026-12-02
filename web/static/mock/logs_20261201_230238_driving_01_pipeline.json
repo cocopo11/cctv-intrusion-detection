@@ -1,0 +1,12 @@
+{
+  "data": {
+    "name": "pipeline",
+    "total_lines": 2,
+    "lines": [
+      "[23:02:38] pipeline start",
+      "[23:02:42] yolo failed exit code 1"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

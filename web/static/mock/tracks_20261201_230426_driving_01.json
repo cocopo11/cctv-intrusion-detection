@@ -1,0 +1,127 @@
+{
+  "data": [
+    {
+      "track_id": 6,
+      "classes": {
+        "car": 90,
+        "truck": 4
+      },
+      "majority_class": "car",
+      "multi_class": true,
+      "first_frame": 0,
+      "last_frame": 97,
+      "first_time_s": 0.0,
+      "last_time_s": 4.85,
+      "frames_seen": 94,
+      "detections_count": 94,
+      "max_conf": 0.91
+    },
+    {
+      "track_id": 5,
+      "classes": {
+        "car": 85
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 0,
+      "last_frame": 84,
+      "first_time_s": 0.0,
+      "last_time_s": 4.2,
+      "frames_seen": 85,
+      "detections_count": 85,
+      "max_conf": 0.87
+    },
+    {
+      "track_id": 26,
+      "classes": {
+        "car": 142
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 12,
+      "last_frame": 210,
+      "first_time_s": 0.6,
+      "last_time_s": 10.5,
+      "frames_seen": 142,
+      "detections_count": 142,
+      "max_conf": 0.88
+    },
+    {
+      "track_id": 50,
+      "classes": {
+        "car": 42
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 35,
+      "last_frame": 78,
+      "first_time_s": 1.75,
+      "last_time_s": 3.9,
+      "frames_seen": 42,
+      "detections_count": 42,
+      "max_conf": 0.82
+    },
+    {
+      "track_id": 1,
+      "classes": {
+        "car": 508
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 0,
+      "last_frame": 599,
+      "first_time_s": 0.0,
+      "last_time_s": 29.95,
+      "frames_seen": 508,
+      "detections_count": 508,
+      "max_conf": 0.93
+    },
+    {
+      "track_id": 44,
+      "classes": {
+        "car": 82,
+        "truck": 1
+      },
+      "majority_class": "car",
+      "multi_class": true,
+      "first_frame": 42,
+      "last_frame": 125,
+      "first_time_s": 2.1,
+      "last_time_s": 6.25,
+      "frames_seen": 83,
+      "detections_count": 83,
+      "max_conf": 0.78
+    },
+    {
+      "track_id": 49,
+      "classes": {
+        "car": 15
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 48,
+      "last_frame": 63,
+      "first_time_s": 2.4,
+      "last_time_s": 3.15,
+      "frames_seen": 15,
+      "detections_count": 15,
+      "max_conf": 0.52
+    },
+    {
+      "track_id": 120,
+      "classes": {
+        "car": 24
+      },
+      "majority_class": "car",
+      "multi_class": false,
+      "first_frame": 160,
+      "last_frame": 195,
+      "first_time_s": 8.0,
+      "last_time_s": 9.75,
+      "frames_seen": 24,
+      "detections_count": 24,
+      "max_conf": 0.81
+    }
+  ],
+  "warnings": []
+}

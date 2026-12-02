@@ -1,0 +1,11 @@
+{
+  "data": {
+    "name": "yolo",
+    "total_lines": 2,
+    "lines": [
+      "Error: failed to initialize tracker or CUDA device (mock failed run)"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

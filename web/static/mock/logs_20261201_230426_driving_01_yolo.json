@@ -1,0 +1,13 @@
+{
+  "data": {
+    "name": "yolo",
+    "total_lines": 3,
+    "lines": [
+      "# Command: yolo_video_detect.py",
+      "Loaded yolo11n.pt on cuda:0",
+      "Processed 600 frames, unique_track_ids=122, total_detections=3119"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}

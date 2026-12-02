@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "index": 0,
+      "frame_index": 60,
+      "time_s": 3.0,
+      "raw_image": "keyframes/raw/kf_00_f000060.jpg",
+      "review_image": "keyframes/review/kf_00_f000060.jpg",
+      "raw_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%231e293b%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20DRY-RUN%20RAW%20kf_00%3C/text%3E%3C/svg%3E",
+      "review_url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221164%22%20height%3D%22874%22%20viewBox%3D%220%200%201164%20874%22%3E%3Crect%20width%3D%221164%22%20height%3D%22874%22%20fill%3D%22%230f172a%22/%3E%3Crect%20x%3D%220%22%20y%3D%22360%22%20width%3D%221164%22%20height%3D%22514%22%20fill%3D%22%23475569%22/%3E%3Cline%20x1%3D%22582%22%20y1%3D%22360%22%20x2%3D%22582%22%20y2%3D%22874%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2224%2018%22/%3E%3Ctext%20x%3D%2240%22%20y%3D%2264%22%20fill%3D%22%23f8fafc%22%20font-size%3D%2232%22%20font-family%3D%22sans-serif%22%3EMOCK%20DRY-RUN%20REVIEW%20kf_00%3C/text%3E%3C/svg%3E",
+      "detection_count": 1,
+      "detections": [
+        {
+          "class_id": 2,
+          "class_name": "car",
+          "confidence": 0.86,
+          "bbox_xyxy": [
+            746.3,
+            332.5,
+            1032.1,
+            522.4
+          ],
+          "track_id": 6
+        }
+      ],
+      "inkling": {
+        "status": "skipped",
+        "observation": null,
+        "review_notes": null,
+        "parse_status": "skipped",
+        "parse_error": null,
+        "finish_reason": null,
+        "truncated": false,
+        "prompt_tokens": null,
+        "generated_tokens": null,
+        "inference_s": 0.0,
+        "raw_output": null,
+        "prompt": "DRY-RUN prompt",
+        "error": null
+      }
+    }
+  ],
+  "warnings": []
+}

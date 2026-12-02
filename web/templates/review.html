@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>주행영상 분석·검수 뷰어 (YOLO + Inkling)</title>
+  <link rel="stylesheet" href="/static/review.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-title-group">
+      <h1>주행영상 분석·검수 뷰어</h1>
+      <p class="header-subtitle">YOLO11 추적 결과와 Inkling 2 Mini 검수 참고 의견을 대조 확인하는 읽기 전용 워크벤치</p>
+    </div>
+    <div class="header-badges">
+      <span id="mock-mode-badge" class="badge badge-amber hidden">MOCK 모드 (?mock=1)</span>
+      <span id="health-badge" class="badge badge-slate">GPU 모델 비로딩 (읽기 전용)</span>
+    </div>
+  </header>
+
+  <div id="global-banner" class="global-banner hidden" role="status"></div>
+
+  <div class="app-layout">
+    <!-- 좌측 사이드바: 실행 목록 -->
+    <aside class="sidebar" aria-label="실행 목록">
+      <div class="sidebar-header">
+        <h2>실행 목록</h2>
+        <span id="runs-count" class="count-pill">0</span>
+      </div>
+      <div id="runs-list" class="runs-list">
+        <div class="empty-card">실행 목록을 불러오는 중입니다...</div>
+      </div>
+    </aside>
+
+    <!-- 우측 메인 영역 -->
+    <main class="main-content">
+      <!-- 영상 업로드 및 분석 요청 + 작업 상태 목록 -->
+      <section class="panel upload-job-panel" id="upload-job-panel">
+        <div class="panel-header">
+          <div>
+            <h2>영상 업로드 및 분석 요청</h2>
+            <p class="muted-text">파일 전송 진행률(%)과 실제 관측된 분석 단계(배지)를 구분해 표시합니다.</p>
+          </div>
+          <div class="inline-badges">
+            <span id="upload-limits-label" class="badge badge-slate">MP4 · 최대 200MB · 최대 180초</span>
+            <button type="button" id="jobs-refresh-btn" class="btn-secondary">작업 새로고침</button>
+          </div>
+        </div>
+
+        <div class="upload-form-grid">
+          <div class="upload-file-row">
+            <label for="video-upload-input" class="upload-field-label">MP4 영상 선택</label>
+            <input type="file" id="video-upload-input" accept=".mp4,video/mp4">
+            <button type="button" id="upload-submit-btn" class="btn-primary">업로드 및 분석 요청</button>
+          </div>
+
+          <div class="upload-options-row">
+            <label class="option-field">
+              <span>classes</span>
+              <input type="text" id="job-classes-input" value="person,bicycle,car,motorcycle,bus,truck">
+            </label>
+            <label class="option-field option-num">
+              <span>conf</span>
+              <input type="number" id="job-conf-input" min="0.05" max="0.95" step="0.05" value="0.4">
+            </label>
+            <label class="option-field option-num">
+              <span>max_keyframes</span>
+              <input type="number" id="job-max-kf-input" min="1" max="20" step="1" value="5">
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="job-skip-inkling">
+              <span>skip_inkling</span>
+            </label>
+          </div>
+
+          <div class="upload-progress-box">
+            <div class="review-progress-header">
+              <span class="muted-text">파일 업로드 진행률 (실제 전송 바이트 기준)</span>
+              <strong id="upload-progress-text">대기</strong>
+            </div>
+            <div class="review-progress-track">
+              <div id="upload-progress-bar" class="upload-progress-bar" style="width: 0%;"></div>
+            </div>
+            <div id="upload-status-msg" class="upload-status-msg" data-upload-state="idle">
+              MP4 파일을 선택하고 분석 옵션을 확인한 뒤 요청하세요.
+            </div>
+          </div>
+        </div>
+
+        <div class="jobs-section-header">
+          <h3>분석 작업 상태 (실측 단계 · 임의 % 미표시)</h3>
+          <span id="jobs-poll-badge" class="badge badge-slate">자동 폴링 대기</span>
+        </div>
+        <div id="jobs-list" class="jobs-list">
+          <div class="empty-card">등록된 분석 작업이 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- 상단: 입력 영상 메타 & 분석 설정 -->
+      <section class="panel" id="meta-config-panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="current-run-title">실행을 선택하세요</h2>
+            <p id="current-run-subtitle" class="muted-text"></p>
+          </div>
+          <div id="current-run-badges" class="inline-badges"></div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-card">
+            <h3>입력 영상 메타</h3>
+            <dl id="video-meta-dl" class="kv-list"></dl>
+          </div>
+          <div class="meta-card">
+            <h3>YOLO 분석 설정</h3>
+            <dl id="yolo-config-dl" class="kv-list"></dl>
+          </div>
+          <div class="meta-card">
+            <h3>Inkling 분석 설정</h3>
+            <dl id="inkling-config-dl" class="kv-list"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 단계 상태 & 성능 & GPU 메모리 & Inkling 품질 메타 -->
+      <section class="panel" id="steps-panel">
+        <div class="panel-header">
+          <h2>파이프라인 단계 및 성능·GPU 요약</h2>
+          <div id="inkling-quality-badges" class="inline-badges"></div>
+        </div>
+        <div id="steps-grid" class="steps-grid"></div>
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <h3>처리 시간 (timing)</h3>
+            <dl id="timing-dl" class="kv-list compact"></dl>
+          </div>
+          <div class="metric-box">
+            <h3>GPU 메모리 (MiB)</h3>
+            <dl id="gpu-dl" class="kv-list compact"></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ID 통계 패널 -->
+      <section class="panel" id="stats-panel">
+        <div class="panel-header">
+          <h2>추적 ID 통계 요약</h2>
+          <span class="notice-pill">트래커 부여 ID 기준이며 물리적 대수를 의미하지 않습니다</span>
+        </div>
+        <div id="stats-content">
+          <div class="empty-card">통계 데이터가 없습니다.</div>
+        </div>
+      </section>
+
+      <!-- 영상 플레이어 + 대표 프레임 5장 -->
+      <section class="panel" id="video-keyframes-panel">
+        <div class="panel-header">
+          <h2>입력 영상 및 대표 프레임</h2>
+          <span id="active-kf-badge" class="badge badge-blue">대표 프레임 미선택</span>
+        </div>
+
+        <div class="video-section">
+          <div class="video-player-wrap">
+            <video id="driving-video" controls preload="metadata"></video>
+            <div id="video-unavailable" class="empty-card hidden">
+              입력 영상 파일을 사용할 수 없습니다. 아래 추출 프레임 이미지로 검수하세요.
+            </div>
+            <div class="seek-notice">
+              <span>브라우저 영상 탐색(seek)은 키프레임 단위의 근사치입니다. 정확한 검수는 아래 추출 프레임(frame_index) 이미지를 확인하세요.</span>
+              <strong id="exact-frame-readout">현재 frame_index: -</strong>
+            </div>
+          </div>
+
+          <div class="keyframes-strip-wrap">
+            <h3>대표 프레임 썸네일</h3>
+            <div id="keyframes-strip" class="keyframes-strip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 원본 / 검수 이미지 비교 뷰어 -->
+      <section class="panel" id="compare-panel">
+        <div class="panel-header">
+          <h2>원본 / 검수 이미지 비교 뷰어</h2>
+          <div class="viewer-controls">
+            <div class="btn-group" role="group" aria-label="비교 모드">
+              <button type="button" class="btn-mode active" data-compare-mode="side-by-side">나란히 보기</button>
+              <button type="button" class="btn-mode" data-compare-mode="toggle">단일 토글</button>
+            </div>
+            <div id="single-switch-group" class="btn-group hidden" role="group" aria-label="단일 보기 대상">
+              <button type="button" class="btn-switch active" data-single-target="raw">원본</button>
+              <button type="button" class="btn-switch" data-single-target="review">검수</button>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="bbox-overlay-toggle" checked>
+              <span>박스 오버레이</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="compare-empty" class="empty-card hidden">대표 프레임 이미지가 없습니다.</div>
+
+        <div id="compare-grid" class="compare-grid mode-side-by-side">
+          <figure class="compare-pane" id="pane-raw">
+            <figcaption>
+              <span>원본 이미지 + Canvas BBox 오버레이</span>
+              <span id="raw-caption-meta" class="muted-text"></span>
+            </figcaption>
+            <div class="raw-image-stage">
+              <div class="raw-canvas-wrap">
+                <img id="raw-frame-img" alt="선택된 대표 프레임 원본 이미지">
+                <canvas id="bbox-canvas"></canvas>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="compare-pane" id="pane-review">
+            <figcaption>
+              <span>YOLO 검수 이미지 (저장된 렌더링)</span>
+              <span id="review-caption-meta" class="muted-text"></span>
+            </figcaption>
+            <div class="review-image-stage">
+              <img id="review-frame-img" alt="선택된 대표 프레임 검수 이미지">
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 하단 상세 2단: YOLO 탐지 목록 표 + Inkling 분석 패널 -->
+      <div class="bottom-split">
+        <section class="panel" id="detections-panel">
+          <div class="panel-header">
+            <h2>YOLO 탐지 목록</h2>
+            <span id="det-count-badge" class="badge badge-slate">0건</span>
+          </div>
+          <p class="panel-hint">행을 클릭하면 원본 이미지 Canvas에서 해당 BBox를 강조/해제합니다.</p>
+          <div id="detections-table-wrap" class="table-wrap">
+            <div class="empty-card">탐지 목록이 없습니다.</div>
+          </div>
+        </section>
+
+        <section class="panel" id="inkling-panel">
+          <div class="panel-header">
+            <h2>Inkling 멀티모달 분석</h2>
+            <div id="inkling-meta-badges" class="inline-badges"></div>
+          </div>
+
+          <div class="inkling-caution-banner">
+            <strong>주의:</strong> AI가 원본 이미지와 텍스트 bbox 좌표를 대조해 생성한 참고 의견입니다. bbox 번호와 실제 객체를 잘못 대응시킬 수 있으므로(예: <code>kf_00</code>에서 이미 탐지된 좌측 빨간 차량 <code>#2 / track_id=5</code>를 누락 가능성으로 언급) 반드시 원본·검수 이미지와 직접 대조해 사람이 확인하세요.
+          </div>
+
+          <div id="inkling-content">
+            <div class="empty-card">Inkling 분석 결과가 없습니다.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 사람 검수 기록 패널 (Inkling 패널과 시각적으로 명확히 구분) -->
+      <section class="panel human-review-panel" id="human-review-panel">
+        <div class="panel-header">
+          <div class="human-review-title-group">
+            <h2>사람 검수 기록</h2>
+            <span id="review-target-label" class="badge badge-slate">-</span>
+          </div>
+          <div id="review-status-counts" class="inline-badges">
+            <span class="badge badge-slate">미검수 0</span>
+            <span class="badge badge-success">검수 완료 0</span>
+            <span class="badge badge-amber">수정 필요 0</span>
+            <span class="badge badge-blue">보류 0</span>
+          </div>
+        </div>
+
+        <div id="review-progress-wrap" class="review-progress-wrap">
+          <div class="review-progress-header">
+            <span class="muted-text">대표 프레임 사람 검수 진행률</span>
+            <strong id="review-progress-text">상태 입력률 0% · 검수 완료율 0%</strong>
+          </div>
+          <div class="review-dual-bars">
+            <div class="review-bar-group">
+              <div class="review-progress-header">
+                <span class="muted-text">상태 입력률 (미검수 제외 비율)</span>
+                <strong id="status-input-pct">상태 입력률 0% (0 / 0)</strong>
+              </div>
+              <div class="review-progress-track">
+                <div id="status-input-bar" class="review-progress-bar status-input-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="review-bar-group">
+              <div class="review-progress-header">
+                <span class="muted-text">검수 완료율 (‘검수 완료’ 비율)</span>
+                <strong id="review-completed-pct">검수 완료율 0% (0 / 0)</strong>
+              </div>
+              <div class="review-progress-track">
+                <div id="review-completed-bar" class="review-progress-bar review-completed-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="review-progress-track hidden" aria-hidden="true">
+            <div id="review-progress-bar" class="review-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="review-unavailable" class="empty-card hidden">
+          대표 프레임이 없어 검수 기록을 저장할 수 없습니다.
+        </div>
+
+        <div id="review-form-body" class="review-form-body">
+          <div class="review-status-row" role="group" aria-label="프레임 검수 상태">
+            <button type="button" class="review-status-btn" data-review-status="unreviewed" aria-pressed="false">미검수</button>
+            <button type="button" class="review-status-btn" data-review-status="reviewed" aria-pressed="false">검수 완료</button>
+            <button type="button" class="review-status-btn" data-review-status="needs_fix" aria-pressed="false">수정 필요</button>
+            <button type="button" class="review-status-btn" data-review-status="on_hold" aria-pressed="false">보류</button>
+          </div>
+
+          <p class="review-meaning-notice">
+            ‘검수 완료’는 사람이 해당 프레임과 탐지 결과를 직접 확인했다는 뜻이며, Inkling 제안에 동의한다는 의미가 아닙니다.
+          </p>
+
+          <div class="review-memo-wrap">
+            <label for="review-memo-input" class="review-memo-label">사람 검수 메모</label>
+            <textarea
+              id="review-memo-input"
+              maxlength="4000"
+              rows="3"
+              placeholder="이 프레임의 탐지 결과, 누락·오탐 여부, 특이사항 등 사람이 확인한 검수 메모를 입력하세요."
+            ></textarea>
+          </div>
+
+          <div class="review-actions-row">
+            <div class="review-meta-left">
+              <span id="review-memo-count" class="muted-text">0 / 4000</span>
+              <span id="review-dirty-badge" class="badge badge-amber hidden">미저장 변경 있음</span>
+              <span id="review-save-state" class="review-save-state" data-save-state="idle">저장 대기</span>
+            </div>
+            <button type="button" id="review-save-btn" class="btn-primary">검수 기록 저장</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하단 로그 패널 (기본 접힘) -->
+      <section class="panel">
+        <details id="logs-panel">
+          <summary class="logs-summary">
+            <span>실행 로그 보기 (tail 최대 200줄)</span>
+            <span id="log-meta-badge" class="badge badge-slate">접힘</span>
+          </summary>
+          <div class="logs-body">
+            <div class="log-tabs" role="tablist">
+              <button type="button" class="log-tab active" data-log-name="pipeline">pipeline</button>
+              <button type="button" class="log-tab" data-log-name="yolo">yolo</button>
+              <button type="button" class="log-tab" data-log-name="inkling">inkling</button>
+            </div>
+            <pre id="log-viewer" class="log-viewer">로그 탭을 선택하면 내용을 불러옵니다.</pre>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/review.js" defer></script>
+</body>
+</html>

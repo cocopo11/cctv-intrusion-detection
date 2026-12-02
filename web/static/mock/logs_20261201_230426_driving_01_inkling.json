@@ -1,0 +1,14 @@
+{
+  "data": {
+    "name": "inkling",
+    "total_lines": 4,
+    "lines": [
+      "# Command: inkling_frames_describe.py",
+      "MODEL_LOAD_START",
+      "MODEL_LOAD_DONE count=1 load_s=38.282",
+      "Keyframe 00..04 done | status=ok | parse=ok"
+    ],
+    "truncated": false
+  },
+  "warnings": []
+}
