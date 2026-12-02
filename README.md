@@ -2,6 +2,7 @@
 
 기존 CCTV 침입 감지 저장소(`intrusion.py`)를 확장하여, **MP4 주행영상을 업로드하고 YOLO11n + ByteTrack 탐지·추적과 Inkling 2 Mini 멀티모달 분석을 별도 GPU 워커에서 직렬 실행한 뒤, 로컬 웹 화면에서 원본·검수 이미지와 AI 참고 의견을 대조하고 사람 검수 상태·메모를 저장하는 로컬 웹 서비스 MVP**입니다.
 
+> **공개 정적 웹 데모 (GitHub Pages)**: https://cocopo11.github.io/cctv-intrusion-detection/ (사전 분석된 공개 샘플 체험 · 서버/GPU 불필요 · 구성 안내: [`docs/public_demo.md`](docs/public_demo.md))  
 > 시연 절차 및 화면 캡처 안내: [`docs/demo_guide.md`](docs/demo_guide.md)  
 > 환경 재현 및 패키지 잠금 파일: [`docs/environment_repro.md`](docs/environment_repro.md), `envs/*.lock.txt`
 
@@ -31,6 +32,17 @@
 - **프레임별 사람 검수 기록 및 2종 진행률 구분**: 4종 상태(`미검수`/`검수 완료`/`수정 필요`/`보류`) 및 메모 별도 저장(`web/review_store.py`), `상태 입력률`과 `검수 완료율` 구분 표시
 - **MP4 업로드·디코딩 검증·SQLite 작업 큐·단일 GPU 별도 워커**: XHR 실측 업로드 진행률, `--probe-only` 디코딩 검증, 영속 SQLite 큐(`web/job_store.py`), 별도 워커(`web/job_worker.py`)
 - **원클릭 실행·종료 스크립트**: `./scripts/run_mvp.sh` 및 `./scripts/stop_mvp.sh`
+- **정적 공개 웹 데모 및 GitHub Pages 배포**: 원본 `runs/`를 수정하지 않는 정제 내보내기 도구(`tools/export_public_demo.py`), 정적 데모(`demo/`), 자동 배포 워크플로(`.github/workflows/deploy-pages.yml`)
+
+### 공개 정적 웹 데모 vs 로컬 GPU 서비스 구분
+
+| 구분 | 공개 정적 웹 데모 (GitHub Pages) | 로컬 GPU 웹 서비스 (`./scripts/run_mvp.sh`) |
+| --- | --- | --- |
+| **접속 주소** | https://cocopo11.github.io/cctv-intrusion-detection/ | `http://127.0.0.1:8765` |
+| **제공 데이터** | 사전 분석된 공개 샘플 1건(`20261201_230426_driving_01`, `comma2k19` MIT) | 사용자가 업로드한 MP4 영상의 실시간 분석 결과 |
+| **새 영상 업로드·GPU 분석** | **미제공** (정적 페이지, 모델/서버/작업 큐 없음) | **제공** (MP4 디코딩 검증, SQLite 큐, 단일 GPU 직렬 워커) |
+| **조회·비교·BBox 강조·AI 의견** | **제공** (영상 시점 이동, 대표 프레임 5장, Canvas 강조, Inkling 참고 의견) | **제공** |
+| **사람 검수 상태·메모** | 방문자 브라우저 `localStorage` 전용 저장·복원·초기화 (서버 미전송) | 서버 로컬 파일(`runs/user_reviews/<run_id>.json`) 영속 저장 |
 
 ### 미구현 (범위 외 / 향후 과제)
 - 바운딩박스(BBox) 좌표 직접 편집
