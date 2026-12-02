@@ -1,0 +1,425 @@
+[
+  {
+    "index": 0,
+    "frame_index": 60,
+    "time_s": 3.0,
+    "raw_image": "media/keyframes/raw/kf_00_f000060.jpg",
+    "review_image": "media/keyframes/review/kf_00_f000060.jpg",
+    "raw_url": "./media/keyframes/raw/kf_00_f000060.jpg",
+    "review_url": "./media/keyframes/review/kf_00_f000060.jpg",
+    "detection_count": 7,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6869,
+        "bbox_xyxy": [
+          562.1,
+          385.9,
+          608.9,
+          425.3
+        ],
+        "track_id": 1
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8205,
+        "bbox_xyxy": [
+          288.3,
+          378.5,
+          378.6,
+          445.1
+        ],
+        "track_id": 5
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8056,
+        "bbox_xyxy": [
+          654.8,
+          386.3,
+          708.1,
+          428.4
+        ],
+        "track_id": 26
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6787,
+        "bbox_xyxy": [
+          441.7,
+          385.4,
+          484.9,
+          414.3
+        ],
+        "track_id": 44
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.86,
+        "bbox_xyxy": [
+          746.3,
+          332.5,
+          1032.1,
+          522.4
+        ],
+        "track_id": 6
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7915,
+        "bbox_xyxy": [
+          1035.6,
+          367.5,
+          1161.5,
+          510.7
+        ],
+        "track_id": 50
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4135,
+        "bbox_xyxy": [
+          22.2,
+          411.9,
+          55.6,
+          432.1
+        ],
+        "track_id": 49
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "흐린 날씨의 도시 교차로 전방을 바라보는 차량 내부 시점 영상이다. 대시보드와 와이퍼가 하단에 보이고, 전방 도로는 여러 차선으로 이어지며 좌우에 나무와 가로등이 있다. 빨간 차량이 좌측 차선에 정차/저속 주행 중이고, 우측에는 흰색 SUV가 앞서 주행하며 그 오른쪽에 검은색 차량이 보인다. 전방 중앙과 우측 차선에는 흰색/은색 차량들이 멀리 배치되어 있고, 신호등은 일부 녹색, 일부 적색으로 보인다.",
+      "review_notes": "YOLO 7건은 흰색 SUV(#1), 좌측 전방 차량(#2), 우측 전방 차량(#3), 우측 검은색 차량(#4), 중앙 전방 차량(#5), 멀리 작은 차량(#6), 좌측 도로변 작은 차량(#7)과 대체로 대응된다. 빨간 차량은 YOLO 목록에 명확히 포함되지 않아 누락 가능성이 있다. #7은 작고 신뢰도가 낮아 오탐 또는 도로변 객체 혼동 가능성이 있으며, #4는 우측 가장자리에서 일부 잘려 있어 경계 검토가 필요하다. 추적 ID는 프레임 간 일관성 확인이 필요하며, 신호 대기와 우측 차량 간 간격, 전방 차량 밀집 구간에 대한 안전 거리 유지와 신호 준수 여부를 확인해야 한다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1321,
+      "generated_tokens": 497,
+      "inference_s": 7.1057,
+      "raw_output": "{\"observation\":\"흐린 날씨의 도시 교차로 전방을 바라보는 차량 내부 시점 영상이다. 대시보드와 와이퍼가 하단에 보이고, 전방 도로는 여러 차선으로 이어지며 좌우에 나무와 가로등이 있다. 빨간 차량이 좌측 차선에 정차/저속 주행 중이고, 우측에는 흰색 SUV가 앞서 주행하며 그 오른쪽에 검은색 차량이 보인다. 전방 중앙과 우측 차선에는 흰색/은색 차량들이 멀리 배치되어 있고, 신호등은 일부 녹색, 일부 적색으로 보인다.\",\"review_notes\":\"YOLO 7건은 흰색 SUV(#1), 좌측 전방 차량(#2), 우측 전방 차량(#3), 우측 검은색 차량(#4), 중앙 전방 차량(#5), 멀리 작은 차량(#6), 좌측 도로변 작은 차량(#7)과 대체로 대응된다. 빨간 차량은 YOLO 목록에 명확히 포함되지 않아 누락 가능성이 있다. #7은 작고 신뢰도가 낮아 오탐 또는 도로변 객체 혼동 가능성이 있으며, #4는 우측 가장자리에서 일부 잘려 있어 경계 검토가 필요하다. 추적 ID는 프레임 간 일관성 확인이 필요하며, 신호 대기와 우측 차량 간 간격, 전방 차량 밀집 구간에 대한 안전 거리 유지와 신호 준수 여부를 확인해야 한다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 JSON만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (아래 bbox_xyxy 좌표는 모두 원본 이미지 픽셀 기준 [x1, y1, x2, y2]임)\n- 프레임 번호: 60, 시각: 3.0초\n- YOLO 탐지 건수: 총 7건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.8600, bbox_xyxy=[746.3, 332.5, 1032.1, 522.4], track_id=6\n- #2: class=car, confidence=0.8205, bbox_xyxy=[288.3, 378.5, 378.6, 445.1], track_id=5\n- #3: class=car, confidence=0.8056, bbox_xyxy=[654.8, 386.3, 708.1, 428.4], track_id=26\n- #4: class=car, confidence=0.7915, bbox_xyxy=[1035.6, 367.5, 1161.5, 510.7], track_id=50\n- #5: class=car, confidence=0.6869, bbox_xyxy=[562.1, 385.9, 608.9, 425.3], track_id=1\n- #6: class=car, confidence=0.6787, bbox_xyxy=[441.7, 385.4, 484.9, 414.3], track_id=44\n- #7: class=car, confidence=0.4135, bbox_xyxy=[22.2, 411.9, 55.6, 432.1], track_id=49\n\n[출력 형식 요구사항]\n반드시 아래와 같이 \"observation\"과 \"review_notes\" 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<장면 배경, 도로/실내 환경, 보이는 사람·차량·객체 위치 및 행동에 대한 객관적 관찰>\", \"review_notes\": \"<YOLO 탐지 결과와 대조한 누락·오탐·추적 ID 오류 가능성 및 안전·주행 주의점 검수 의견>\"}\n",
+      "error": null
+    }
+  },
+  {
+    "index": 1,
+    "frame_index": 180,
+    "time_s": 9.0,
+    "raw_image": "media/keyframes/raw/kf_01_f000180.jpg",
+    "review_image": "media/keyframes/review/kf_01_f000180.jpg",
+    "raw_url": "./media/keyframes/raw/kf_01_f000180.jpg",
+    "review_url": "./media/keyframes/review/kf_01_f000180.jpg",
+    "detection_count": 7,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6294,
+        "bbox_xyxy": [
+          635.8,
+          372.1,
+          681.3,
+          410.6
+        ],
+        "track_id": 1
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8392,
+        "bbox_xyxy": [
+          733.1,
+          371.0,
+          860.2,
+          456.9
+        ],
+        "track_id": 26
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7233,
+        "bbox_xyxy": [
+          981.7,
+          382.4,
+          1154.4,
+          484.1
+        ],
+        "track_id": 117
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5025,
+        "bbox_xyxy": [
+          164.5,
+          384.7,
+          213.7,
+          412.0
+        ],
+        "track_id": 110
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5883,
+        "bbox_xyxy": [
+          94.5,
+          387.2,
+          144.8,
+          420.9
+        ],
+        "track_id": 118
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7784,
+        "bbox_xyxy": [
+          886.5,
+          377.8,
+          971.2,
+          446.5
+        ],
+        "track_id": 120
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5813,
+        "bbox_xyxy": [
+          0.0,
+          377.3,
+          74.8,
+          428.0
+        ],
+        "track_id": 115
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "차량 내부에서 바라본 도로 전방 시점의 영상으로, 흐리고 안개 낀 낮 도로이며 대시보드와 와이퍼가 하단에 보인다. 좌측에는 속도제한 40 표지판과 가로수, 주차된 차량들이 보이고 우측에는 나무와 주차된 차량들이 늘어서 있다. 전방 차선에는 회색 차량이 진행 중이고, 우측 차선에는 흰색 SUV, 빨간색 차량, 검은색 차량이 주차되어 있으며 멀리 도로 중앙에 차량들이 보인다.",
+      "review_notes": "YOLO 7건은 우측 주차 차량(흰색 SUV, 빨간색, 검은색), 전방 회색 차량, 좌측 주차 차량 일부와 대응된다. 좌측 주차 차량은 작고 흐려 탐지 신뢰도가 낮고 일부 차량은 누락되었을 수 있으며, 멀리 보이는 차량과 우측 주차 차량 사이의 경계는 오탐/누락 가능성이 있다. 안개와 흐림으로 전방 시야가 제한되므로 속도 제한 준수, 우측 주차 차량 및 전방 차량과의 안전거리 확보, 차선 유지에 주의해야 한다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1319,
+      "generated_tokens": 400,
+      "inference_s": 2.7419,
+      "raw_output": "{\"observation\": \"차량 내부에서 바라본 도로 전방 시점의 영상으로, 흐리고 안개 낀 낮 도로이며 대시보드와 와이퍼가 하단에 보인다. 좌측에는 속도제한 40 표지판과 가로수, 주차된 차량들이 보이고 우측에는 나무와 주차된 차량들이 늘어서 있다. 전방 차선에는 회색 차량이 진행 중이고, 우측 차선에는 흰색 SUV, 빨간색 차량, 검은색 차량이 주차되어 있으며 멀리 도로 중앙에 차량들이 보인다.\", \"review_notes\": \"YOLO 7건은 우측 주차 차량(흰색 SUV, 빨간색, 검은색), 전방 회색 차량, 좌측 주차 차량 일부와 대응된다. 좌측 주차 차량은 작고 흐려 탐지 신뢰도가 낮고 일부 차량은 누락되었을 수 있으며, 멀리 보이는 차량과 우측 주차 차량 사이의 경계는 오탐/누락 가능성이 있다. 안개와 흐림으로 전방 시야가 제한되므로 속도 제한 준수, 우측 주차 차량 및 전방 차량과의 안전거리 확보, 차선 유지에 주의해야 한다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 JSON만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (아래 bbox_xyxy 좌표는 모두 원본 이미지 픽셀 기준 [x1, y1, x2, y2]임)\n- 프레임 번호: 180, 시각: 9.0초\n- YOLO 탐지 건수: 총 7건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.8392, bbox_xyxy=[733.1, 371.0, 860.2, 456.9], track_id=26\n- #2: class=car, confidence=0.7784, bbox_xyxy=[886.5, 377.8, 971.2, 446.5], track_id=120\n- #3: class=car, confidence=0.7233, bbox_xyxy=[981.7, 382.4, 1154.4, 484.1], track_id=117\n- #4: class=car, confidence=0.6294, bbox_xyxy=[635.8, 372.1, 681.3, 410.6], track_id=1\n- #5: class=car, confidence=0.5883, bbox_xyxy=[94.5, 387.2, 144.8, 420.9], track_id=118\n- #6: class=car, confidence=0.5813, bbox_xyxy=[0.0, 377.3, 74.8, 428.0], track_id=115\n- #7: class=car, confidence=0.5025, bbox_xyxy=[164.5, 384.7, 213.7, 412.0], track_id=110\n\n[출력 형식 요구사항]\n반드시 아래와 같이 \"observation\"과 \"review_notes\" 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<장면 배경, 도로/실내 환경, 보이는 사람·차량·객체 위치 및 행동에 대한 객관적 관찰>\", \"review_notes\": \"<YOLO 탐지 결과와 대조한 누락·오탐·추적 ID 오류 가능성 및 안전·주행 주의점 검수 의견>\"}\n",
+      "error": null
+    }
+  },
+  {
+    "index": 2,
+    "frame_index": 300,
+    "time_s": 15.0,
+    "raw_image": "media/keyframes/raw/kf_02_f000300.jpg",
+    "review_image": "media/keyframes/review/kf_02_f000300.jpg",
+    "raw_url": "./media/keyframes/raw/kf_02_f000300.jpg",
+    "review_url": "./media/keyframes/review/kf_02_f000300.jpg",
+    "detection_count": 3,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8265,
+        "bbox_xyxy": [
+          681.5,
+          371.6,
+          774.4,
+          437.4
+        ],
+        "track_id": 1
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7693,
+        "bbox_xyxy": [
+          955.4,
+          379.8,
+          1164.0,
+          500.3
+        ],
+        "track_id": 223
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4747,
+        "bbox_xyxy": [
+          640.6,
+          373.2,
+          670.5,
+          396.7
+        ],
+        "track_id": 221
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "흐린 날씨의 도로를 앞차와 같은 방향으로 주행하는 차량 내부 시점 영상입니다. 앞쪽 차선에는 흰색 세단이 주행 중이고, 그 뒤쪽 중앙 도로에는 작은 차량들이 보입니다. 오른쪽 도로 가장자리에는 검은색 차량이 주차되어 있고, 왼쪽 도로 가장자리에는 여러 대의 차량이 주차되어 있습니다. 양쪽에는 나무와 건물이 보이며, 대시보드와 와이퍼가 하단에 보입니다.",
+      "review_notes": "YOLO 탐지 3건은 흰색 앞차(#1), 오른쪽 검은색 차량(#2), 중앙 원거리 차량(#3)과 대체로 일치합니다. #3은 신뢰도가 낮고 작은 영역이라 오탐 가능성이 있으므로 확인이 필요합니다. 왼쪽 주차 차량들과 원거리 차량은 탐지되지 않아 누락 가능성이 있습니다. 흐린 날씨와 시야 저하로 앞차와 주변 차량 간 거리 유지에 주의해야 합니다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1131,
+      "generated_tokens": 335,
+      "inference_s": 4.547,
+      "raw_output": "{\"observation\":\"흐린 날씨의 도로를 앞차와 같은 방향으로 주행하는 차량 내부 시점 영상입니다. 앞쪽 차선에는 흰색 세단이 주행 중이고, 그 뒤쪽 중앙 도로에는 작은 차량들이 보입니다. 오른쪽 도로 가장자리에는 검은색 차량이 주차되어 있고, 왼쪽 도로 가장자리에는 여러 대의 차량이 주차되어 있습니다. 양쪽에는 나무와 건물이 보이며, 대시보드와 와이퍼가 하단에 보입니다.\",\"review_notes\":\"YOLO 탐지 3건은 흰색 앞차(#1), 오른쪽 검은색 차량(#2), 중앙 원거리 차량(#3)과 대체로 일치합니다. #3은 신뢰도가 낮고 작은 영역이라 오탐 가능성이 있으므로 확인이 필요합니다. 왼쪽 주차 차량들과 원거리 차량은 탐지되지 않아 누락 가능성이 있습니다. 흐린 날씨와 시야 저하로 앞차와 주변 차량 간 거리 유지에 주의해야 합니다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 JSON만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (아래 bbox_xyxy 좌표는 모두 원본 이미지 픽셀 기준 [x1, y1, x2, y2]임)\n- 프레임 번호: 300, 시각: 15.0초\n- YOLO 탐지 건수: 총 3건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.8265, bbox_xyxy=[681.5, 371.6, 774.4, 437.4], track_id=1\n- #2: class=car, confidence=0.7693, bbox_xyxy=[955.4, 379.8, 1164.0, 500.3], track_id=223\n- #3: class=car, confidence=0.4747, bbox_xyxy=[640.6, 373.2, 670.5, 396.7], track_id=221\n\n[출력 형식 요구사항]\n반드시 아래와 같이 \"observation\"과 \"review_notes\" 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<장면 배경, 도로/실내 환경, 보이는 사람·차량·객체 위치 및 행동에 대한 객관적 관찰>\", \"review_notes\": \"<YOLO 탐지 결과와 대조한 누락·오탐·추적 ID 오류 가능성 및 안전·주행 주의점 검수 의견>\"}\n",
+      "error": null
+    }
+  },
+  {
+    "index": 3,
+    "frame_index": 420,
+    "time_s": 21.0,
+    "raw_image": "media/keyframes/raw/kf_03_f000420.jpg",
+    "review_image": "media/keyframes/review/kf_03_f000420.jpg",
+    "raw_url": "./media/keyframes/raw/kf_03_f000420.jpg",
+    "review_url": "./media/keyframes/review/kf_03_f000420.jpg",
+    "detection_count": 4,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7127,
+        "bbox_xyxy": [
+          578.9,
+          365.8,
+          614.0,
+          396.2
+        ],
+        "track_id": 248
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.9105,
+        "bbox_xyxy": [
+          833.3,
+          365.7,
+          1159.3,
+          528.9
+        ],
+        "track_id": 1
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7324,
+        "bbox_xyxy": [
+          546.1,
+          350.0,
+          570.4,
+          368.7
+        ],
+        "track_id": 273
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.611,
+        "bbox_xyxy": [
+          643.2,
+          358.9,
+          669.5,
+          379.9
+        ],
+        "track_id": 221
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "차량 내부에서 전방 도로를 바라본 시점으로, 흐린 날씨의 다차로 도로가 수평선 쪽으로 이어지고 양쪽에 나무와 가로수가 줄지어 있다. 전방 차선에는 여러 대의 차량이 앞으로 주행 중이며, 오른쪽 차선에는 은색 세단이 가까이 주행하고 있다. 대시보드와 앞유리 상단의 룸미러가 프레임 하단과 상단에 보인다.",
+      "review_notes": "YOLO는 오른쪽 은색 세단(#1)과 전방 차선의 작은 차량 3대(#2~#4)를 탐지했다. 다만 전방에는 더 작은 차량들이 도로 중앙 상단 부근에 보이는데 일부는 누락되었을 가능성이 있고, 작은 전방 차량들의 경계 상자는 해상도와 거리로 인해 오탐/누락 가능성이 있다. 오른쪽 차량(#1)은 잘 잡혔으나 차선 위치와 거리 추정은 추가 확인이 필요하다. 주행 검수 시 전방 차량 간격과 오른쪽 차량의 차선 유지 상태를 주의 깊게 확인해야 한다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1178,
+      "generated_tokens": 378,
+      "inference_s": 5.789,
+      "raw_output": "{\"observation\":\"차량 내부에서 전방 도로를 바라본 시점으로, 흐린 날씨의 다차로 도로가 수평선 쪽으로 이어지고 양쪽에 나무와 가로수가 줄지어 있다. 전방 차선에는 여러 대의 차량이 앞으로 주행 중이며, 오른쪽 차선에는 은색 세단이 가까이 주행하고 있다. 대시보드와 앞유리 상단의 룸미러가 프레임 하단과 상단에 보인다.\",\"review_notes\":\"YOLO는 오른쪽 은색 세단(#1)과 전방 차선의 작은 차량 3대(#2~#4)를 탐지했다. 다만 전방에는 더 작은 차량들이 도로 중앙 상단 부근에 보이는데 일부는 누락되었을 가능성이 있고, 작은 전방 차량들의 경계 상자는 해상도와 거리로 인해 오탐/누락 가능성이 있다. 오른쪽 차량(#1)은 잘 잡혔으나 차선 위치와 거리 추정은 추가 확인이 필요하다. 주행 검수 시 전방 차량 간격과 오른쪽 차량의 차선 유지 상태를 주의 깊게 확인해야 한다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 JSON만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (아래 bbox_xyxy 좌표는 모두 원본 이미지 픽셀 기준 [x1, y1, x2, y2]임)\n- 프레임 번호: 420, 시각: 21.0초\n- YOLO 탐지 건수: 총 4건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9105, bbox_xyxy=[833.3, 365.7, 1159.3, 528.9], track_id=1\n- #2: class=car, confidence=0.7324, bbox_xyxy=[546.1, 350.0, 570.4, 368.7], track_id=273\n- #3: class=car, confidence=0.7127, bbox_xyxy=[578.9, 365.8, 614.0, 396.2], track_id=248\n- #4: class=car, confidence=0.6110, bbox_xyxy=[643.2, 358.9, 669.5, 379.9], track_id=221\n\n[출력 형식 요구사항]\n반드시 아래와 같이 \"observation\"과 \"review_notes\" 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<장면 배경, 도로/실내 환경, 보이는 사람·차량·객체 위치 및 행동에 대한 객관적 관찰>\", \"review_notes\": \"<YOLO 탐지 결과와 대조한 누락·오탐·추적 ID 오류 가능성 및 안전·주행 주의점 검수 의견>\"}\n",
+      "error": null
+    }
+  },
+  {
+    "index": 4,
+    "frame_index": 540,
+    "time_s": 26.999,
+    "raw_image": "media/keyframes/raw/kf_04_f000540.jpg",
+    "review_image": "media/keyframes/review/kf_04_f000540.jpg",
+    "raw_url": "./media/keyframes/raw/kf_04_f000540.jpg",
+    "review_url": "./media/keyframes/review/kf_04_f000540.jpg",
+    "detection_count": 3,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6857,
+        "bbox_xyxy": [
+          567.9,
+          375.4,
+          609.6,
+          412.3
+        ],
+        "track_id": 248
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7128,
+        "bbox_xyxy": [
+          640.9,
+          377.6,
+          675.6,
+          404.6
+        ],
+        "track_id": 221
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5705,
+        "bbox_xyxy": [
+          346.3,
+          381.4,
+          373.6,
+          408.3
+        ],
+        "track_id": 334
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "차량 내부에서 전방을 바라본 도로 영상으로, 흐린 날씨와 낮은 가시성 속 2차로 도로가 중앙으로 뻗어 있다. 전방 차선에는 검은색 차량이 중앙에 주행 중이고, 그 앞쪽 도로 중앙 부근에 밝은색 차량이 작게 보인다. 오른쪽 차선 전방에는 어두운 차량이 주행 중이며, 왼쪽 도로 가장자리에는 흰색 차량이 주차 또는 정차해 있다. 양쪽에는 나무와 건물이 보이고, 대시보드와 앞유리 일부가 하단에 프레임 안에 포함되어 있다.",
+      "review_notes": "YOLO 3건은 전방 중앙 검은 차량(#2), 오른쪽 전방 어두운 차량(#1), 왼쪽 도로 가장자리 흰색 차량(#3)에 대응하는 것으로 보이며 위치와 대체로 일치한다. 다만 #3은 도로 가장자리 차량으로 보이는데 도로 주행 객체로 분류된 점과 신뢰도 0.5705가 낮아 오탐 가능성을 검토해야 한다. 전방 밝은색 차량은 작고 흐려 탐지되지 않아 누락 가능성이 있다. 낮은 가시성과 젖은 듯한 도로 표면을 고려해 전방 차량 간격과 차선 유지를 주의 깊게 확인해야 한다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1130,
+      "generated_tokens": 439,
+      "inference_s": 3.1401,
+      "raw_output": "{\"observation\":\"차량 내부에서 전방을 바라본 도로 영상으로, 흐린 날씨와 낮은 가시성 속 2차로 도로가 중앙으로 뻗어 있다. 전방 차선에는 검은색 차량이 중앙에 주행 중이고, 그 앞쪽 도로 중앙 부근에 밝은색 차량이 작게 보인다. 오른쪽 차선 전방에는 어두운 차량이 주행 중이며, 왼쪽 도로 가장자리에는 흰색 차량이 주차 또는 정차해 있다. 양쪽에는 나무와 건물이 보이고, 대시보드와 앞유리 일부가 하단에 프레임 안에 포함되어 있다.\",\"review_notes\":\"YOLO 3건은 전방 중앙 검은 차량(#2), 오른쪽 전방 어두운 차량(#1), 왼쪽 도로 가장자리 흰색 차량(#3)에 대응하는 것으로 보이며 위치와 대체로 일치한다. 다만 #3은 도로 가장자리 차량으로 보이는데 도로 주행 객체로 분류된 점과 신뢰도 0.5705가 낮아 오탐 가능성을 검토해야 한다. 전방 밝은색 차량은 작고 흐려 탐지되지 않아 누락 가능성이 있다. 낮은 가시성과 젖은 듯한 도로 표면을 고려해 전방 차량 간격과 차선 유지를 주의 깊게 확인해야 한다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 JSON만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (아래 bbox_xyxy 좌표는 모두 원본 이미지 픽셀 기준 [x1, y1, x2, y2]임)\n- 프레임 번호: 540, 시각: 26.999초\n- YOLO 탐지 건수: 총 3건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.7128, bbox_xyxy=[640.9, 377.6, 675.6, 404.6], track_id=221\n- #2: class=car, confidence=0.6857, bbox_xyxy=[567.9, 375.4, 609.6, 412.3], track_id=248\n- #3: class=car, confidence=0.5705, bbox_xyxy=[346.3, 381.4, 373.6, 408.3], track_id=334\n\n[출력 형식 요구사항]\n반드시 아래와 같이 \"observation\"과 \"review_notes\" 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<장면 배경, 도로/실내 환경, 보이는 사람·차량·객체 위치 및 행동에 대한 객관적 관찰>\", \"review_notes\": \"<YOLO 탐지 결과와 대조한 누락·오탐·추적 ID 오류 가능성 및 안전·주행 주의점 검수 의견>\"}\n",
+      "error": null
+    }
+  }
+]

@@ -1,0 +1,49 @@
+name: Deploy Public Static Demo to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify static demo bundle exists
+        run: |
+          test -f demo/.nojekyll
+          test -f demo/index.html
+          test -f demo/demo.js
+          test -f demo/demo.css
+          test -f demo/data/manifest.json
+          test -f demo/data/run_detail.json
+          test -f demo/data/keyframes.json
+          test -f demo/data/tracks.json
+          test -f demo/media/driving_01.mp4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static demo artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

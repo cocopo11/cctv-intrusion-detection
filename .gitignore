@@ -19,6 +19,7 @@ venv/
 
 # Videos and generated sample metadata
 *.mp4
+!demo/media/driving_01.mp4
 *.avi
 *.mov
 *.mkv
@@ -47,3 +48,4 @@ zone.json
 # Local development status and agent checkpoints
 docs/development_status.md
 docs/checkpoints/
+

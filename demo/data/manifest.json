@@ -1,0 +1,29 @@
+{
+  "demo_format_version": "1.0",
+  "pipeline_schema_version": "1.0",
+  "source_run_id": "20261201_230426_driving_01",
+  "exported_at": "2026-12-02T11:16:06.460389+00:00",
+  "mode": "static_public_demo",
+  "sample_source": {
+    "dataset": "commaai/comma2k19",
+    "segment": "Example_1/b0c9d2329ad1606b|2018-08-02--08-34-47/40",
+    "license": "MIT",
+    "repository_url": "https://github.com/commaai/comma2k19",
+    "filename": "driving_01.mp4",
+    "sha256": "2a765f83479f0cc12ee00d31135300eb36c147e015b47725d4295d6863761c73",
+    "size_bytes": 11743096
+  },
+  "runs": [
+    {
+      "run_id": "20261201_230426_driving_01",
+      "status": "success",
+      "dry_run": false,
+      "started_at": "2026-12-01T14:04:27.010257+00:00",
+      "finished_at": "2026-12-01T14:05:50.640481+00:00",
+      "video_name": "driving_01.mp4",
+      "video_path": "samples/driving_01.mp4",
+      "total_s": 88.272,
+      "total_keyframes": 5
+    }
+  ]
+}
