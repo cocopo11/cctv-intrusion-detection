@@ -21,7 +21,18 @@ for _p in (str(_REPO_ROOT), str(_TOOLS_DIR)):
         sys.path.insert(0, _p)
 
 from pipeline_schema import DEFAULT_CLASSES  # noqa: E402
+from yolo_model_registry import (  # noqa: E402
+    DEFAULT_MODEL_ID,
+    MODEL_REGISTRY,
+    inspect_model_entry,
+    list_registered_models,
+    normalize_canonical_class_names,
+)
 from web.run_repository import RepositoryError, _validate_single_segment  # noqa: E402
+
+FORBIDDEN_ARBITRARY_MODEL_KEYS = frozenset(
+    {"model", "weights", "weights_path", "model_path", "model_url", "weights_url"}
+)
 
 JOB_STATUS_LABELS: dict[str, str] = {
     "queued": "대기",
@@ -143,7 +154,12 @@ def default_probe_video(
     }
 
 
-def validate_job_config(raw_config: Any) -> tuple[dict[str, Any], str]:
+def validate_job_config(
+    raw_config: Any,
+    project_root: Path | None = None,
+    model_registry: dict[str, dict[str, Any]] | None = None,
+    top_level_model_id: Any = None,
+) -> tuple[dict[str, Any], str]:
     """Validate and normalize job config dictionary and return (config, config_hash)."""
     if raw_config is None:
         raw_config = {}
@@ -152,16 +168,55 @@ def validate_job_config(raw_config: Any) -> tuple[dict[str, Any], str]:
             400, "INVALID_JOB_CONFIG", "config must be a JSON object"
         )
 
+    for bad_key in FORBIDDEN_ARBITRARY_MODEL_KEYS:
+        if bad_key in raw_config and raw_config.get(bad_key) is not None:
+            raise RepositoryError(
+                400,
+                "ARBITRARY_MODEL_NOT_ALLOWED",
+                f"Arbitrary weights path/URL field {bad_key!r} is not allowed; select a registered model_id.",
+            )
+
+    cfg_model_id = raw_config.get("model_id")
+    if cfg_model_id is not None and top_level_model_id is not None and cfg_model_id != top_level_model_id:
+        raise RepositoryError(
+            400,
+            "INVALID_MODEL_ID",
+            f"Conflicting model_id values: top-level={top_level_model_id!r} vs config.model_id={cfg_model_id!r}",
+        )
+    chosen_model_id = cfg_model_id if cfg_model_id is not None else top_level_model_id
+    if chosen_model_id is None or (isinstance(chosen_model_id, str) and not chosen_model_id.strip()):
+        chosen_model_id = DEFAULT_MODEL_ID
+    if not isinstance(chosen_model_id, str):
+        raise RepositoryError(400, "INVALID_MODEL_ID", "model_id must be a string")
+    chosen_model_id = chosen_model_id.strip()
+
+    reg = model_registry if model_registry is not None else MODEL_REGISTRY
+    if chosen_model_id not in reg:
+        raise RepositoryError(
+            400,
+            "INVALID_MODEL_ID",
+            f"Unregistered model_id: {chosen_model_id!r}. Allowed: {', '.join(sorted(reg.keys()))}",
+        )
+
+    root = (project_root or _REPO_ROOT).resolve()
+    model_info = inspect_model_entry(chosen_model_id, root, registry=reg)
+    if not model_info["available"]:
+        raise RepositoryError(
+            409,
+            model_info["unavailable_reason"] or "MODEL_UNAVAILABLE",
+            model_info["unavailable_message"] or f"Selected model {chosen_model_id!r} is unavailable",
+        )
+
     classes = raw_config.get("classes", ",".join(DEFAULT_CLASSES))
     if not isinstance(classes, str) or not classes.strip():
         raise RepositoryError(
             400, "INVALID_JOB_CONFIG", "config.classes must be a non-empty string"
         )
-    classes_norm = ",".join(tok.strip() for tok in classes.split(",") if tok.strip())
-    if not classes_norm:
-        raise RepositoryError(
-            400, "INVALID_JOB_CONFIG", "config.classes must contain at least one class"
-        )
+    try:
+        canonical_classes = normalize_canonical_class_names(classes)
+    except ValueError as exc:
+        raise RepositoryError(400, "INVALID_JOB_CONFIG", str(exc)) from exc
+    classes_norm = ",".join(canonical_classes)
 
     conf = raw_config.get("conf", 0.4)
     if isinstance(conf, bool) or not isinstance(conf, (int, float)) or not (0.0 < float(conf) <= 1.0):
@@ -188,6 +243,13 @@ def validate_job_config(raw_config: Any) -> tuple[dict[str, Any], str]:
         )
 
     normalized = {
+        "model_id": model_info["model_id"],
+        "model_version": model_info["version"],
+        "model_label": model_info["label"],
+        "model_short_label": model_info["short_label"],
+        "model_experimental": model_info["experimental"],
+        "weights_relpath": model_info["weights_relpath"],
+        "weights_sha256": model_info["actual_sha256"],
         "classes": classes_norm,
         "conf": round(float(conf), 4),
         "max_keyframes": int(max_keyframes),
@@ -229,6 +291,7 @@ class JobStore:
         max_video_duration_s: float = 180.0,
         yolo_python: str = "~/.venvs/cctv-yolo/bin/python",
         probe_runner: Callable[[Path, str, Path], dict[str, Any]] | None = None,
+        model_registry: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         self.project_root = Path(project_root).resolve()
         self.jobs_db = self._resolve_under_project(jobs_db)
@@ -239,7 +302,12 @@ class JobStore:
         self.max_video_duration_s = float(max_video_duration_s)
         self.yolo_python = yolo_python
         self._probe_runner = probe_runner or default_probe_video
+        self.model_registry = model_registry
         self._init_schema()
+
+    def list_models(self) -> list[dict[str, Any]]:
+        """Return registered models with live availability and SHA-256 status."""
+        return list_registered_models(self.project_root, registry=self.model_registry)
 
     def _resolve_under_project(self, target: str | Path) -> Path:
         p = Path(target)
@@ -449,7 +517,20 @@ class JobStore:
                 )
             idempotency_key = idempotency_key.strip()
 
-        normalized_config, config_hash = validate_job_config(payload.get("config"))
+        for bad_key in FORBIDDEN_ARBITRARY_MODEL_KEYS:
+            if bad_key in payload and payload.get(bad_key) is not None:
+                raise RepositoryError(
+                    400,
+                    "ARBITRARY_MODEL_NOT_ALLOWED",
+                    f"Arbitrary weights path/URL field {bad_key!r} is not allowed; select a registered model_id.",
+                )
+
+        normalized_config, config_hash = validate_job_config(
+            payload.get("config"),
+            project_root=self.project_root,
+            model_registry=self.model_registry,
+            top_level_model_id=payload.get("model_id"),
+        )
 
         conn = self._connect()
         try:
@@ -484,6 +565,16 @@ class JobStore:
                     (idempotency_key,),
                 ).fetchone()
                 if existing_idem is not None:
+                    if (
+                        str(existing_idem["upload_id"]) != upload_id
+                        or str(existing_idem["config_hash"]) != config_hash
+                    ):
+                        conn.execute("ROLLBACK;")
+                        raise RepositoryError(
+                            409,
+                            "IDEMPOTENCY_KEY_CONFLICT",
+                            f"idempotency_key {idempotency_key!r} was already used with a different upload, model, or config",
+                        )
                     conn.execute("COMMIT;")
                     return self._format_job_row(existing_idem, include_log_tail=False), True
 
@@ -811,6 +902,8 @@ class JobStore:
 
             if "[inkling] OK" in log_text:
                 steps["inkling"] = "ok"
+            elif "[inkling] PARTIAL" in log_text:
+                steps["inkling"] = "partial"
             elif "[inkling] FAILED" in log_text:
                 steps["inkling"] = "failed"
             elif "[inkling] START" in log_text:
@@ -842,13 +935,52 @@ class JobStore:
         inkling_saved_frames = (
             len(list(inkling_dir.glob("kf_*.json"))) if inkling_dir.is_dir() else 0
         )
+        inkling_ok_frames: int | None = None
+        inkling_retry_recovered_frames: int | None = None
+        inkling_failed_frames: int | None = None
+        desc_path = inkling_dir / "descriptions.json"
+        if desc_path.is_file():
+            try:
+                desc_doc = json.loads(desc_path.read_text(encoding="utf-8"))
+                desc_sum = desc_doc.get("summary")
+                if isinstance(desc_sum, dict):
+                    inkling_ok_frames = int(desc_sum.get("final_ok_count", 0))
+                    inkling_retry_recovered_frames = int(desc_sum.get("retry_recovered_count", 0))
+                    inkling_failed_frames = int(desc_sum.get("final_failed_count", 0))
+                else:
+                    raw_frs = desc_doc.get("frames") or []
+                    non_skip = [
+                        fr for fr in raw_frs
+                        if fr.get("status") != "skipped" and fr.get("parse_status") != "skipped"
+                    ]
+                    if non_skip:
+                        inkling_ok_frames = sum(
+                            1
+                            for fr in non_skip
+                            if fr.get("status") == "ok" and fr.get("parse_status") == "ok" and not fr.get("truncated")
+                        )
+                        inkling_retry_recovered_frames = 0
+                        inkling_failed_frames = len(non_skip) - inkling_ok_frames
+            except Exception:
+                pass
 
         if status == "queued":
             summary_text = "대기열에서 실행 순서를 기다리는 중"
         elif status == "aborted":
             summary_text = "실행이 중단됨"
         elif steps["summary"] == "ok":
-            summary_text = f"분석 완료 ({JOB_STATUS_LABELS.get(status, status)})"
+            if status == "partial" and inkling_failed_frames and inkling_target_frames:
+                summary_text = (
+                    f"분석 부분 완료 (Inkling 성공 {inkling_ok_frames}/{inkling_target_frames}"
+                    f" · 실패 {inkling_failed_frames})"
+                )
+            elif inkling_retry_recovered_frames:
+                summary_text = (
+                    f"분석 완료 ({JOB_STATUS_LABELS.get(status, status)}"
+                    f" · 재시도 복구 {inkling_retry_recovered_frames}건)"
+                )
+            else:
+                summary_text = f"분석 완료 ({JOB_STATUS_LABELS.get(status, status)})"
         elif steps["inkling"] == "running":
             if inkling_target_frames is not None:
                 summary_text = f"Inkling 프레임 설명 생성 중 ({inkling_saved_frames}/{inkling_target_frames}장 저장)"
@@ -870,6 +1002,9 @@ class JobStore:
             "steps": steps,
             "inkling_saved_frames": inkling_saved_frames,
             "inkling_target_frames": inkling_target_frames,
+            "inkling_ok_frames": inkling_ok_frames,
+            "inkling_retry_recovered_frames": inkling_retry_recovered_frames,
+            "inkling_failed_frames": inkling_failed_frames,
         }
 
     def _format_job_row(
@@ -884,6 +1019,30 @@ class JobStore:
         )
         observed_stage = self._build_observed_stage(run_id, status)
 
+        cfg = json.loads(row["config_json"])
+        if cfg.get("model_id"):
+            model_block = {
+                "model_id": cfg.get("model_id"),
+                "version": cfg.get("model_version"),
+                "label": cfg.get("model_label") or cfg.get("model_id"),
+                "short_label": cfg.get("model_short_label") or cfg.get("model_label") or cfg.get("model_id"),
+                "experimental": bool(cfg.get("model_experimental", False)),
+                "weights_relpath": cfg.get("weights_relpath"),
+                "weights_sha256": cfg.get("weights_sha256"),
+                "legacy": False,
+            }
+        else:
+            model_block = {
+                "model_id": None,
+                "version": None,
+                "label": "기본 모델 (이전 작업 기록)",
+                "short_label": "기본 모델 (이전 기록)",
+                "experimental": False,
+                "weights_relpath": None,
+                "weights_sha256": None,
+                "legacy": True,
+            }
+
         return {
             "job_id": row["job_id"],
             "upload_id": row["upload_id"],
@@ -896,7 +1055,8 @@ class JobStore:
                 "frame_count": row["frame_count"],
                 "duration_s": row["duration_s"],
             },
-            "config": json.loads(row["config_json"]),
+            "config": cfg,
+            "model": model_block,
             "status": status,
             "status_label": JOB_STATUS_LABELS.get(status, status),
             "run_id": run_id,

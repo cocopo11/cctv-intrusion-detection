@@ -31,8 +31,9 @@
 
   const state = {
     manifest: null,
-    demoFormatVersion: "1.0",
+    demoFormatVersion: "2.0",
     runs: [],
+    bundleCache: new Map(),
     activeRunId: null,
     runDetail: null,
     keyframes: [],
@@ -101,6 +102,7 @@
       case "succeeded":
       case "ok":
         return "badge-success";
+      case "combined_verified":
       case "running":
         return "badge-blue";
       case "partial":
@@ -113,6 +115,11 @@
       default:
         return "badge-slate";
     }
+  }
+
+  function statusDisplayLabel(status) {
+    if (status === "combined_verified") return "결합 검증 완료";
+    return status || "unknown";
   }
 
   function renderGlobalBanner(errorText) {
@@ -141,7 +148,7 @@
   }
 
   function storagePrefix(runId) {
-    const ver = state.demoFormatVersion || "1.0";
+    const ver = state.demoFormatVersion || "2.0";
     return `${STORAGE_NAMESPACE}:v${ver}:${runId}:`;
   }
 
@@ -172,8 +179,8 @@
     };
   }
 
-  function loadReviewsFromLocalStorage(runId) {
-    const items = state.keyframes.map((kf) => {
+  function loadReviewsFromLocalStorageForFrames(runId, keyframesList) {
+    const items = (keyframesList || []).map((kf) => {
       const base = {
         run_id: runId,
         demo_format_version: state.demoFormatVersion,
@@ -216,9 +223,103 @@
     };
   }
 
+  function loadReviewsFromLocalStorage(runId) {
+    return loadReviewsFromLocalStorageForFrames(runId, state.keyframes);
+  }
+
   function renderKvList(el, pairs) {
+    if (!el) return;
     el.innerHTML = pairs
       .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`)
+      .join("");
+  }
+
+  function renderFinetuneSummaryPanel() {
+    const panel = $("finetune-summary-panel");
+    const scopeEl = $("finetune-scope-text");
+    const contentEl = $("finetune-summary-content");
+    const ft = state.manifest && state.manifest.finetune_benchmark_summary;
+    if (!panel || !contentEl) return;
+    if (!ft) {
+      panel.classList.add("hidden");
+      return;
+    }
+    panel.classList.remove("hidden");
+    if (scopeEl) scopeEl.textContent = ft.scope || "";
+
+    const rowsHtml = (ft.models || [])
+      .map((m) => {
+        const isV2 = m.model_id === "yolo11n_drive_v2_exp";
+        const rowCls = isV2 ? ' class="ft-highlight-row"' : "";
+        return `
+          <tr${rowCls}>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td>${fmtNum(m.map50, 4)}</td>
+            <td><strong>${fmtNum(m.map50_95, 4)}</strong></td>
+            <td>${fmtNum(m.precision_04, 4)} / <strong>${fmtNum(m.recall_04, 4)}</strong> / ${fmtNum(m.f1_04, 4)}</td>
+            <td>${fmtVal(m.tp)} / ${fmtVal(m.fp)} / ${fmtVal(m.fn)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const limitsHtml = (ft.known_limitations || [])
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join("");
+
+    contentEl.innerHTML = `
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>모델 (미사용 test_v2 1,000장 · GT 12,264)</th>
+              <th>mAP50</th>
+              <th>mAP50-95</th>
+              <th>conf=0.4 Micro P / R / F1</th>
+              <th>conf=0.4 TP / FP / FN</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <p class="stats-footnote">${escapeHtml(ft.not_official_benchmark_note || "")}</p>
+      <ul class="limitations-list">${limitsHtml}</ul>
+    `;
+  }
+
+  function renderModelSwitchBar() {
+    const wrap = $("model-switch-buttons");
+    if (!wrap) return;
+    if (!state.runs || state.runs.length === 0) {
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.innerHTML = state.runs
+      .map((run) => {
+        const active = run.run_id === state.activeRunId;
+        const expBadge = run.experimental
+          ? '<span class="badge badge-amber">실험</span>'
+          : '<span class="badge badge-blue">기본값</span>';
+        const statsText =
+          run.total_detections !== undefined && run.tracker_unique_ids !== undefined
+            ? `탐지 ${fmtVal(run.total_detections)}건 · 관측 ID ${fmtVal(run.tracker_unique_ids)}개`
+            : "";
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active ? "true" : "false"}"
+            class="model-switch-btn${active ? " active" : ""}"
+            data-run-id="${escapeHtml(run.run_id)}"
+          >
+            <div class="model-switch-btn-top">
+              <strong>${escapeHtml(run.display_label || run.run_id)}</strong>
+              ${expBadge}
+            </div>
+            <div class="model-switch-btn-sub">${escapeHtml(statsText)}</div>
+          </button>
+        `;
+      })
       .join("");
   }
 
@@ -226,16 +327,24 @@
     const m = state.manifest;
     if (!m) return;
     const src = m.sample_source || {};
-    $("demo-format-badge").textContent = `데이터 v${m.demo_format_version || "1.0"}`;
-    $("banner-source-run").textContent = m.source_run_id || "-";
-    renderKvList($("source-meta-dl"), [
-      ["출처 실행 ID", fmtVal(m.source_run_id)],
+    const detail = state.runDetail || {};
+    const prov = detail.provenance || null;
+    $("demo-format-badge").textContent = `데이터 v${m.demo_format_version || "2.0"}`;
+    const pairs = [
       ["데이터 형식", `v${fmtVal(m.demo_format_version)}`],
-      ["스키마 버전", fmtVal(m.pipeline_schema_version)],
       ["샘플 데이터셋", fmtVal(src.dataset)],
       ["라이선스", fmtVal(src.license)],
-      ["저장 방식", "이 브라우저 (localStorage)"],
-    ]);
+      ["공유 영상", fmtVal(src.filename)],
+      ["원본 키프레임 공유", src.shared_raw_keyframes ? "5장 공유 (SHA-256 일치)" : "개별 저장"],
+      ["저장 방식", "모델별 localStorage 분리"],
+    ];
+    if (prov) {
+      pairs.splice(0, 0, ["YOLO 출처 실행", fmtVal(prov.yolo_source_run_id)]);
+      pairs.splice(1, 0, ["Inkling 재생성 출처", fmtVal(prov.inkling_source_run_id)]);
+    } else if (m.source_run_id) {
+      pairs.splice(0, 0, ["출처 실행 ID", fmtVal(m.source_run_id)]);
+    }
+    renderKvList($("source-meta-dl"), pairs);
   }
 
   function renderRunsList() {
@@ -248,6 +357,9 @@
     container.innerHTML = state.runs
       .map((run) => {
         const activeCls = run.run_id === state.activeRunId ? " active" : "";
+        const modelBadge = run.experimental
+          ? '<span class="badge badge-amber">주행 특화 v2 — 실험</span>'
+          : '<span class="badge badge-blue">기본 모델</span>';
         const rp = run.review_progress;
         let reviewBadge = "";
         if (rp && rp.total_keyframes > 0) {
@@ -255,17 +367,27 @@
           const compPct = rp.completed_pct ?? 0;
           reviewBadge = `<span class="badge ${compPct >= 100 ? "badge-success" : "badge-slate"}">입력 ${fmtPct(inPct)} · 완료 ${fmtPct(compPct)}</span>`;
         }
+        const failBadge =
+          run.inkling_final_failed && run.inkling_final_failed > 0
+            ? `<span class="badge badge-failed">설명 실패 ${run.inkling_final_failed}건</span>`
+            : "";
+        const timeLine =
+          run.total_s !== null && run.total_s !== undefined
+            ? `소요: ${fmtNum(run.total_s, 1, "s")}`
+            : `YOLO ${fmtNum(run.yolo_step_s, 1, "s")} · Inkling ${fmtNum(run.inkling_step_s, 1, "s")} (분리 결합)`;
         return `
           <button type="button" class="run-item${activeCls}" data-run-id="${escapeHtml(run.run_id)}">
             <div class="run-item-top">
-              <span class="run-id-text">${escapeHtml(run.run_id)}</span>
+              <span class="run-id-text">${escapeHtml(run.short_label || run.run_id)}</span>
               <span class="inline-badges">
-                <span class="badge ${statusBadgeClass(run.status)}">${escapeHtml(run.status)}</span>
+                ${modelBadge}
+                ${failBadge}
+                <span class="badge ${statusBadgeClass(run.status)}">${escapeHtml(statusDisplayLabel(run.status))}</span>
               </span>
             </div>
             <div class="run-item-meta">
               <span>영상: ${escapeHtml(run.video_name || "-")} ${reviewBadge}</span>
-              <span>사전 분석: ${escapeHtml(fmtTime(run.started_at))} · ${fmtNum(run.total_s, 1, "s")}</span>
+              <span>${escapeHtml(timeLine)}</span>
             </div>
           </button>
         `;
@@ -282,18 +404,44 @@
     const video = detail.video || (summary.input && summary.input.video) || {};
     const modelMeta = detail.model_meta || {};
     const yoloMeta = modelMeta.yolo || {};
+    const yoloSum = modelMeta.yolo_summary || {};
     const inkMeta = modelMeta.inkling || null;
     const inkModel = (inkMeta && inkMeta.model) || {};
+    const prov = detail.provenance || null;
 
-    $("current-run-title").textContent = detail.run_id || "-";
-    $("current-run-subtitle").textContent =
-      `사전 분석 시작: ${fmtTime(summary.started_at)} · 종료: ${fmtTime(summary.finished_at)} · 데이터 형식 v${detail.demo_format_version || state.demoFormatVersion}`;
+    $("current-run-title").textContent = detail.display_label || detail.run_id || "-";
+    $("current-run-subtitle").textContent = prov && prov.combined_artifacts
+      ? `YOLO 출처: ${prov.yolo_source_run_id} · Inkling 재생성 출처: ${prov.inkling_source_run_id} · 데이터 v${detail.demo_format_version || state.demoFormatVersion}`
+      : `사전 분석 시작: ${fmtTime(summary.started_at)} · 종료: ${fmtTime(summary.finished_at)} · 데이터 v${detail.demo_format_version || state.demoFormatVersion}`;
 
     const badges = [
-      `<span class="badge ${statusBadgeClass(detail.status)}">${escapeHtml(detail.status || "unknown")}</span>`,
-      `<span class="badge badge-blue">사전 분석 샘플</span>`,
+      `<span id="demo-active-model-badge" class="badge ${detail.experimental ? "badge-amber" : "badge-blue"}">${escapeHtml(detail.short_label || detail.run_id)}</span>`,
+      `<span class="badge ${statusBadgeClass(detail.status)}">${escapeHtml(statusDisplayLabel(detail.status))}</span>`,
     ];
+    if (inkMeta && (inkMeta.final_failed_count ?? 0) > 0) {
+      badges.push(`<span class="badge badge-failed">Inkling 최종 실패 ${inkMeta.final_failed_count}건</span>`);
+    } else if (inkMeta && (inkMeta.retry_recovered_count ?? 0) > 0) {
+      badges.push(`<span class="badge badge-amber">Inkling 재시도 복구 ${inkMeta.retry_recovered_count}건</span>`);
+    }
     $("current-run-badges").innerHTML = badges.join("");
+
+    const provBox = $("provenance-callout");
+    if (provBox) {
+      if (prov && prov.combined_artifacts) {
+        provBox.classList.remove("hidden");
+        const shaShort = prov.keyframes_sha256 ? String(prov.keyframes_sha256).slice(0, 16) : "-";
+        provBox.innerHTML = `
+          <strong>결합 산출물 출처 안내:</strong>
+          YOLO 탐지·추적(<code>${escapeHtml(prov.yolo_source_run_id)}</code>)과
+          출력 안정화 설정으로 재생성한 Inkling 설명(<code>${escapeHtml(prov.inkling_source_run_id)}</code>)을
+          <code>keyframes.json</code> SHA-256(<code>${escapeHtml(shaShort)}...</code>) 일치 검증 후 결합했습니다.
+          ${escapeHtml(prov.timing_note || "")}
+        `;
+      } else {
+        provBox.classList.add("hidden");
+        provBox.textContent = "";
+      }
+    }
 
     renderKvList($("video-meta-dl"), [
       ["샘플 경로", fmtVal(video.path)],
@@ -306,29 +454,48 @@
     const yoloClasses = Array.isArray(yoloMeta.classes)
       ? yoloMeta.classes.join(", ")
       : yoloMeta.classes && typeof yoloMeta.classes === "object"
-        ? Object.values(yoloMeta.classes).join(", ")
+        ? Object.entries(yoloMeta.classes).map(([k, v]) => `${k}:${v}`).join(", ")
         : fmtVal(cfg.classes);
 
+    const shaVal = yoloSum.weights_sha256 || yoloMeta.weights_sha256 || cfg.weights_sha256 || null;
     renderKvList($("yolo-config-dl"), [
+      ["model_id / 버전", `${fmtVal(yoloSum.model_id || cfg.model_id)} / ${fmtVal(yoloSum.model_version || cfg.model_version)}`],
       ["weights", fmtVal(yoloMeta.weights || cfg.model)],
+      ["SHA-256", shaVal ? `${String(shaVal).slice(0, 16)}...` : "미기록"],
       ["classes", yoloClasses || "-"],
       ["conf / iou", `${fmtVal(yoloMeta.conf ?? cfg.conf)} / ${fmtVal(yoloMeta.iou ?? cfg.iou)}`],
-      ["imgsz", fmtVal(yoloMeta.imgsz ?? cfg.imgsz)],
-      ["tracker", fmtVal(yoloMeta.tracker || "bytetrack.yaml")],
+      ["imgsz / tracker", `${fmtVal(yoloMeta.imgsz ?? cfg.imgsz)} / ${fmtVal(yoloMeta.tracker || "bytetrack.yaml")}`],
     ]);
 
+    const retryPolicy = (inkMeta && inkMeta.retry_policy) || null;
+    const retryPolicyText = retryPolicy
+      ? `최대 ${retryPolicy.max_retries_per_frame}회 / retry ${retryPolicy.retry_max_new_tokens} tok`
+      : "미기록";
     renderKvList($("inkling-config-dl"), [
       ["model", fmtVal(inkModel.model_id || cfg.inkling_model)],
       ["max_model_len", fmtVal(inkModel.max_model_len ?? cfg.max_model_len)],
       ["gpu_util", fmtVal(inkModel.gpu_memory_utilization ?? cfg.gpu_memory_utilization)],
       ["max_new_tokens", fmtVal(inkModel.max_new_tokens ?? cfg.inkling_max_new_tokens)],
+      ["재시도 정책", retryPolicyText],
       ["reasoning_effort", fmtVal(inkModel.reasoning_effort ?? cfg.reasoning_effort)],
     ]);
 
     const qBadges = [];
     if (inkMeta) {
+      const firstOk = inkMeta.first_attempt_ok_count ?? 0;
+      const retryOk = inkMeta.retry_recovered_count ?? 0;
+      const finalFail = inkMeta.final_failed_count ?? 0;
       const truncCnt = inkMeta.truncated_count ?? 0;
       const failCnt = inkMeta.parse_failed_count ?? 0;
+      qBadges.push(
+        `<span class="badge ${firstOk > 0 && finalFail === 0 && retryOk === 0 ? "badge-success" : "badge-slate"}">최초 성공 ${firstOk}건</span>`
+      );
+      qBadges.push(
+        `<span class="badge ${retryOk > 0 ? "badge-amber" : "badge-slate"}">재시도 성공 ${retryOk}건</span>`
+      );
+      qBadges.push(
+        `<span class="badge ${finalFail > 0 ? "badge-failed" : "badge-slate"}">최종 실패 ${finalFail}건</span>`
+      );
       qBadges.push(
         `<span class="badge ${truncCnt > 0 ? "badge-amber" : "badge-slate"}">출력 잘림 ${truncCnt}건</span>`
       );
@@ -347,22 +514,28 @@
         s.memory_used_mib !== undefined && s.memory_used_mib !== null
           ? ` · ${s.memory_used_mib} MiB`
           : "";
+      const srcNote = s.source_run_id ? `<div class="step-card-meta">출처: ${escapeHtml(s.source_run_id)}</div>` : "";
       const errHtml = s.error ? `<div class="step-card-error">${escapeHtml(s.error)}</div>` : "";
       return `
         <div class="step-card${failedCls}">
           <div class="step-card-title">${escapeHtml(STEP_LABELS[stepKey] || stepKey)}</div>
           <div><span class="badge ${statusBadgeClass(s.status)}">${escapeHtml(s.status || "-")}</span></div>
           <div class="step-card-meta">${fmtNum(s.duration_s, 3, "s")}${escapeHtml(rcText)}${escapeHtml(memText)}</div>
+          ${srcNote}
           ${errHtml}
         </div>
       `;
     }).join("");
 
     const timing = summary.timing || {};
+    const totalTimingStr =
+      timing.total_s !== null && timing.total_s !== undefined
+        ? fmtNum(timing.total_s, 3, "s")
+        : "미산출 (분리 실행 결합 — 단계별 실측 참고)";
     renderKvList($("timing-dl"), [
-      ["전체 소요", fmtNum(timing.total_s, 3, "s")],
-      ["YOLO 로드 / 추론", `${fmtNum(timing.yolo_model_load_s, 3, "s")} / ${fmtNum(timing.yolo_inference_s, 3, "s")}`],
-      ["Inkling 로드 / 추론", `${fmtNum(timing.inkling_model_load_s, 3, "s")} / ${fmtNum(timing.inkling_inference_s, 3, "s")}`],
+      ["전체 연속 소요", totalTimingStr],
+      ["YOLO 단계 (로드 / 추론)", `${fmtNum(timing.yolo_step_s, 3, "s")} (${fmtNum(timing.yolo_model_load_s, 3, "s")} / ${fmtNum(timing.yolo_inference_s, 3, "s")})`],
+      ["Inkling 단계 (로드 / 추론)", `${fmtNum(timing.inkling_step_s, 3, "s")} (${fmtNum(timing.inkling_model_load_s, 3, "s")} / ${fmtNum(timing.inkling_inference_s, 3, "s")})`],
     ]);
 
     const gpu = summary.gpu || {};
@@ -396,7 +569,7 @@
     const pairText = pairSet.size > 0 ? Array.from(pairSet).join(", ") : "클래스 간";
     const footnoteText =
       multiCount > 0
-        ? `클래스 변동 ID ${multiCount}개 (${pairText} 중복 집계${multiIdListText ? `: ${multiIdListText}` : ""}) — 고유 추적 ID ${sv.tracker_unique_ids}개는 트래커 기준이며 실제 차량 대수가 아닙니다.`
+        ? `클래스 변동 ID ${multiCount}개 (${pairText} 중복 집계${multiIdListText ? `: ${multiIdListText}` : ""}) — 고유 추적 ID ${sv.tracker_unique_ids}개는 트래커 관측치이며 실제 차량 대수나 IDF1/HOTA가 아닙니다.`
         : "클래스 변동 ID 없음 (중복 집계 0개)";
 
     const rowsHtml = perClass
@@ -418,12 +591,12 @@
       <div class="stats-summary-cards">
         <div class="stat-kpi">
           <div class="stat-kpi-label">고유 추적 ID (트래커 기준)</div>
-          <div class="stat-kpi-value">${fmtVal(sv.tracker_unique_ids)}</div>
+          <div class="stat-kpi-value" id="kpi-unique-ids">${fmtVal(sv.tracker_unique_ids)}</div>
           <div class="stat-kpi-sub">track_id 미부여 ${fmtVal(sv.detections_without_track_id ?? 0)}건</div>
         </div>
         <div class="stat-kpi">
           <div class="stat-kpi-label">탐지 프레임 / 총 탐지 건수</div>
-          <div class="stat-kpi-value">${fmtVal(sv.frames_with_detections)} / ${fmtVal(sv.total_detections)}</div>
+          <div class="stat-kpi-value" id="kpi-total-dets">${fmtVal(sv.frames_with_detections)} / ${fmtVal(sv.total_detections)}</div>
           <div class="stat-kpi-sub">전체 프레임 ${fmtVal(sv.frames_processed)}개</div>
         </div>
         <div class="stat-kpi">
@@ -498,6 +671,17 @@
         const revStatus = revItem ? revItem.status : "unreviewed";
         const revLabel = REVIEW_STATUS_LABELS[revStatus] || revStatus;
         const revCls = REVIEW_STATUS_BADGE_CLASSES[revStatus] || "badge-slate";
+        const inkRes = kf.inkling ? kf.inkling.resolution : null;
+        let aiBadge = "";
+        if (inkRes === "first_attempt_ok") {
+          aiBadge = '<span class="badge badge-success">AI 최초 성공</span>';
+        } else if (inkRes === "retry_recovered") {
+          aiBadge = '<span class="badge badge-amber">AI 재시도 성공</span>';
+        } else if (inkRes === "failed_after_retry" || inkRes === "failed_no_retry") {
+          aiBadge = '<span class="badge badge-failed">AI 최종 실패</span>';
+        } else if (inkRes === "skipped") {
+          aiBadge = '<span class="badge badge-blue">AI 건너뜀</span>';
+        }
         return `
           <button type="button" class="kf-btn${activeCls}" data-kf-index="${idx}">
             <img src="${escapeHtml(thumbUrl)}" alt="kf_${String(kf.index).padStart(2, "0")} 썸네일">
@@ -505,6 +689,7 @@
             <div class="kf-btn-meta">t=${fmtNum(kf.time_s, 3, "s")} | frame=${fmtVal(kf.frame_index)}</div>
             <div class="kf-btn-badges">
               <span class="badge ${revCls}">${escapeHtml(revLabel)}</span>
+              ${aiBadge}
             </div>
           </button>
         `;
@@ -641,7 +826,8 @@
     emptyEl.classList.add("hidden");
     gridEl.classList.remove("hidden");
 
-    const kfLabel = `kf_${String(kf.index).padStart(2, "0")} · frame=${kf.frame_index} · t=${fmtNum(kf.time_s, 3, "s")}`;
+    const modelShort = (state.runDetail && state.runDetail.short_label) || state.activeRunId || "";
+    const kfLabel = `${modelShort} · kf_${String(kf.index).padStart(2, "0")} · frame=${kf.frame_index} · t=${fmtNum(kf.time_s, 3, "s")}`;
     $("active-kf-badge").textContent = kfLabel;
     $("exact-frame-readout").textContent = `현재 frame_index: ${kf.frame_index} (t=${fmtNum(kf.time_s, 3, "s")})`;
     $("raw-caption-meta").textContent = kfLabel;
@@ -729,20 +915,113 @@
       return;
     }
 
+    const resolution = ink.resolution || (
+      ink.parse_status === "ok" && !ink.truncated && ink.status === "ok"
+        ? "first_attempt_ok"
+        : "failed_no_retry"
+    );
+    const attemptCount = ink.attempt_count || (Array.isArray(ink.attempts) ? ink.attempts.length : 1);
+    const detIn = ink.detection_input || null;
+
+    let resBadgeHtml = '<span id="inkling-resolution-badge" class="badge badge-slate">상태 미확인</span>';
+    if (resolution === "first_attempt_ok") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-success">최초 성공 (${attemptCount}회 시도)</span>`;
+    } else if (resolution === "retry_recovered") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-amber">재시도 후 성공 (${attemptCount}회 시도)</span>`;
+    } else if (resolution === "failed_after_retry") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-failed">최종 실패 (재시도 ${attemptCount}회 후 실패)</span>`;
+    } else if (resolution === "failed_no_retry") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-failed">최종 실패 (파싱/생성 실패)</span>`;
+    }
+
     const badges = [
-      `<span class="badge ${ink.parse_status === "ok" ? "badge-success" : "badge-amber"}">parse: ${escapeHtml(ink.parse_status)}</span>`,
+      resBadgeHtml,
+      `<span class="badge ${ink.parse_status === "ok" ? "badge-success" : "badge-failed"}">parse: ${escapeHtml(ink.parse_status)}</span>`,
       `<span class="badge badge-slate">finish: ${escapeHtml(ink.finish_reason || "-")}</span>`,
       `<span class="badge ${ink.truncated ? "badge-amber" : "badge-slate"}">truncated: ${ink.truncated ? "true (잘림 주의)" : "false"}</span>`,
       `<span class="badge badge-slate">tokens: ${fmtVal(ink.prompt_tokens)} → ${fmtVal(ink.generated_tokens)}</span>`,
       `<span class="badge badge-slate">${fmtNum(ink.inference_s, 3, "s")}</span>`,
     ];
+    if (detIn && detIn.total_count !== undefined) {
+      const omitText = detIn.omitted_count > 0 ? ` · 생략 ${detIn.omitted_count}` : "";
+      badges.push(
+        `<span class="badge ${detIn.omitted_count > 0 ? "badge-amber" : "badge-slate"}">탐지 전달 ${detIn.passed_count}/${detIn.total_count}${omitText}</span>`
+      );
+    }
     metaBadges.innerHTML = badges.join("");
+
+    const attempts = Array.isArray(ink.attempts) ? ink.attempts : [];
+    const renderAttemptsRawHtml = (openByDefault) => {
+      if (attempts.length > 1) {
+        const blocks = attempts.map((att) => {
+          const attLabel = att.accepted ? "채택됨 (성공)" : "실패";
+          const samp = att.sampling || {};
+          const metaLine = `finish=${att.finish_reason || "-"} · truncated=${Boolean(att.truncated)} · tokens=${fmtVal(att.prompt_tokens)}→${fmtVal(att.generated_tokens)} · max_new_tokens=${fmtVal(samp.max_new_tokens)} · ${fmtNum(att.inference_s, 2, "s")}`;
+          const errLine = att.failure_reason ? `<div class="muted-text">사유: ${escapeHtml(att.failure_reason)}</div>` : "";
+          return `
+            <div class="attempt-raw-block">
+              <div class="attempt-raw-header"><strong>시도 #${att.attempt} — ${attLabel}</strong> <span class="muted-text">${escapeHtml(metaLine)}</span></div>
+              ${errLine}
+              <pre class="raw-output-pre">${escapeHtml(att.raw_output || "(원문 없음)")}</pre>
+            </div>
+          `;
+        }).join("");
+        return `
+          <details class="raw-output-details"${openByDefault ? " open" : ""}>
+            <summary>시도별 출력 원문 보기 (총 ${attempts.length}회 시도 · 최초 실패 이력 포함)</summary>
+            ${blocks}
+          </details>
+        `;
+      }
+      return `
+        <details class="raw-output-details"${openByDefault ? " open" : ""}>
+          <summary>출력 원문 (raw_output)</summary>
+          <pre class="raw-output-pre">${escapeHtml(ink.raw_output || "(원문 없음)")}</pre>
+        </details>
+      `;
+    };
+
+    const isFinalFailed = (
+      ink.status === "error" ||
+      ink.parse_status === "failed" ||
+      resolution === "failed_after_retry" ||
+      resolution === "failed_no_retry"
+    );
+
+    if (isFinalFailed) {
+      const failDetails = attempts.length > 0
+        ? attempts
+            .map((a) => `시도 #${a.attempt}: ${a.failure_reason || a.parse_error || "실패"} (finish=${a.finish_reason || "-"}, tokens=${fmtVal(a.prompt_tokens)}→${fmtVal(a.generated_tokens)})`)
+            .join("\n")
+        : (ink.error || ink.parse_error || "Inkling JSON 출력 검증에 실패했습니다.");
+      content.innerHTML = `
+        <div class="inkling-cards">
+          <div class="inkling-card inkling-error-card" id="inkling-final-failure-card">
+            <h3>Inkling 설명 생성 최종 실패 (${attemptCount}회 시도)</h3>
+            <p class="inkling-error-pre">${escapeHtml(failDetails)}</p>
+            <p class="muted-text">잘린 JSON을 임의로 보정하지 않고 실패 상태를 유지했습니다. 좌측 YOLO 탐지 목록·BBox 비교 및 아래 ‘사람 검수 기록’ 저장은 정상 사용할 수 있습니다.</p>
+          </div>
+          ${renderAttemptsRawHtml(true)}
+        </div>
+      `;
+      return;
+    }
+
+    const retryHistoryHtml = resolution === "retry_recovered"
+      ? `
+        <div class="inkling-card inkling-retry-history-card" id="inkling-retry-history-card">
+          <h3>1차 시도 실패 이력 (재시도로 복구됨)</h3>
+          <p>${escapeHtml(ink.initial_failure_reason || "1차 시도 출력 검증 실패 후 2차 시도에서 유효 JSON으로 복구되었습니다.")}</p>
+        </div>
+      `
+      : "";
 
     const obsText = ink.observation || "(파싱된 관찰 내용이 없습니다)";
     const revText = ink.review_notes || "(파싱된 검수 참고 의견이 없습니다)";
 
     content.innerHTML = `
       <div class="inkling-cards">
+        ${retryHistoryHtml}
         <div class="inkling-card observation-card">
           <h3>관찰 내용 (모델 생성)</h3>
           <p>${escapeHtml(obsText)}</p>
@@ -751,10 +1030,7 @@
           <h3>검수 참고 의견 — AI 제안, 사람 확인 필요</h3>
           <p>${escapeHtml(revText)}</p>
         </div>
-        <details class="raw-output-details">
-          <summary>출력 원문 (raw_output)</summary>
-          <pre class="raw-output-pre">${escapeHtml(ink.raw_output || "(원문 없음)")}</pre>
-        </details>
+        ${renderAttemptsRawHtml(false)}
         ${ink.prompt ? `
           <details class="raw-output-details">
             <summary>추론 입력 프롬프트 보기</summary>
@@ -862,8 +1138,9 @@
       return;
     }
 
+    const modelShort = (state.runDetail && state.runDetail.short_label) || state.activeRunId;
     targetLabel.textContent =
-      `${state.activeRunId} · kf_${String(kf.index).padStart(2, "0")} · frame_index=${kf.frame_index} · t=${fmtNum(kf.time_s, 3, "s")}`;
+      `${modelShort} · kf_${String(kf.index).padStart(2, "0")} · frame_index=${kf.frame_index} · t=${fmtNum(kf.time_s, 3, "s")}`;
     unavailableEl.classList.add("hidden");
     formBody.classList.remove("hidden");
     renderHumanReviewControlsState();
@@ -923,7 +1200,6 @@
       renderVideoAndKeyframes();
       renderHumanReviewPanel();
     } catch (err) {
-      // Do NOT mark saved and preserve user's unsaved memo/status in the form.
       const reason = err && err.message ? err.message : "브라우저 저장소 접근 불가";
       state.reviewSaveState = "error";
       state.reviewSaveMessage = `저장 실패 (입력한 메모는 유지됩니다): ${reason}`;
@@ -964,7 +1240,7 @@
 
       syncFormFromActiveKeyframe();
       state.reviewSaveState = "idle";
-      state.reviewSaveMessage = "이 데모의 체험 기록을 초기화했습니다 (이 브라우저에 저장)";
+      state.reviewSaveMessage = "현재 모델의 체험 기록만 초기화했습니다 (다른 모델·기존 기록 유지)";
       renderRunsList();
       renderVideoAndKeyframes();
       renderHumanReviewPanel();
@@ -1010,7 +1286,83 @@
     }
   }
 
+  async function loadRunBundle(runEntry) {
+    const runId = runEntry.run_id;
+    if (state.bundleCache.has(runId)) {
+      return state.bundleCache.get(runId);
+    }
+    const urls = runEntry.data_urls || {
+      run_detail: "./data/run_detail.json",
+      keyframes: "./data/keyframes.json",
+      tracks: "./data/tracks.json",
+    };
+    const [detail, keyframes, tracks] = await Promise.all([
+      fetchStaticJson(urls.run_detail),
+      fetchStaticJson(urls.keyframes),
+      fetchStaticJson(urls.tracks),
+    ]);
+    const bundle = {
+      detail,
+      keyframes: Array.isArray(keyframes) ? keyframes : [],
+      tracks: Array.isArray(tracks) ? tracks : [],
+    };
+    state.bundleCache.set(runId, bundle);
+    return bundle;
+  }
+
+  async function selectDemoRun(runId, preserveFrame) {
+    const runEntry = state.runs.find((r) => r.run_id === runId);
+    if (!runEntry) return;
+
+    const prevKf = preserveFrame && state.keyframes[state.activeKfIdx]
+      ? state.keyframes[state.activeKfIdx]
+      : null;
+    const prevFrameIndex = prevKf ? prevKf.frame_index : null;
+    const prevIdx = state.activeKfIdx;
+
+    const bundle = await loadRunBundle(runEntry);
+    state.activeRunId = runId;
+    state.runDetail = bundle.detail;
+    state.keyframes = bundle.keyframes;
+    state.tracksMap = new Map(bundle.tracks.map((t) => [t.track_id, t]));
+    state.selectedDetIdx = null;
+
+    state.reviewsData = loadReviewsFromLocalStorage(runId);
+    state.reviewsByFrame = new Map(
+      (state.reviewsData.items || []).map((it) => [it.frame_index, it])
+    );
+    runEntry.review_progress = state.reviewsData.progress;
+
+    let targetIdx = 0;
+    if (preserveFrame && prevFrameIndex !== null) {
+      const matched = state.keyframes.findIndex((k) => k.frame_index === prevFrameIndex);
+      targetIdx = matched >= 0 ? matched : Math.min(prevIdx, Math.max(0, state.keyframes.length - 1));
+    }
+
+    renderModelSwitchBar();
+    renderSourceMetaCard();
+    renderRunsList();
+    renderMetaAndSteps();
+    renderStatsPanel();
+    renderVideoAndKeyframes();
+    selectKeyframe(targetIdx, false);
+  }
+
   function bindEvents() {
+    const onRunSwitchClick = (ev) => {
+      const btn = ev.target.closest("[data-run-id]");
+      if (!btn) return;
+      const runId = btn.dataset.runId;
+      if (runId && runId !== state.activeRunId) {
+        selectDemoRun(runId, true).catch((err) => {
+          renderGlobalBanner(`모델 결과 전환 실패: ${err.message}`);
+        });
+      }
+    };
+    $("runs-list").addEventListener("click", onRunSwitchClick);
+    const switchWrap = $("model-switch-buttons");
+    if (switchWrap) switchWrap.addEventListener("click", onRunSwitchClick);
+
     $("keyframes-strip").addEventListener("click", (ev) => {
       const btn = ev.target.closest("[data-kf-index]");
       if (!btn) return;
@@ -1089,36 +1441,30 @@
   async function init() {
     bindEvents();
     try {
-      const [manifest, detail, keyframes, tracks] = await Promise.all([
-        fetchStaticJson("./data/manifest.json"),
-        fetchStaticJson("./data/run_detail.json"),
-        fetchStaticJson("./data/keyframes.json"),
-        fetchStaticJson("./data/tracks.json"),
-      ]);
-
+      const manifest = await fetchStaticJson("./data/manifest.json");
       state.manifest = manifest;
       state.demoFormatVersion = String(manifest.demo_format_version || "1.0");
       state.runs = Array.isArray(manifest.runs) ? manifest.runs : [];
-      state.activeRunId = detail.run_id || manifest.source_run_id;
-      state.runDetail = detail;
-      state.keyframes = Array.isArray(keyframes) ? keyframes : [];
-      state.tracksMap = new Map(
-        (Array.isArray(tracks) ? tracks : []).map((t) => [t.track_id, t])
+      if (state.runs.length === 0) {
+        throw new Error("manifest.json에 표시할 실행 항목이 없습니다.");
+      }
+
+      renderFinetuneSummaryPanel();
+
+      // Preload all bundles so sidebar progress & model switching are instantaneous.
+      await Promise.all(
+        state.runs.map(async (runEntry) => {
+          const b = await loadRunBundle(runEntry);
+          const rev = loadReviewsFromLocalStorageForFrames(runEntry.run_id, b.keyframes);
+          runEntry.review_progress = rev.progress;
+        })
       );
 
-      state.reviewsData = loadReviewsFromLocalStorage(state.activeRunId);
-      state.reviewsByFrame = new Map(
-        (state.reviewsData.items || []).map((it) => [it.frame_index, it])
-      );
-      const runEntry = state.runs.find((r) => r.run_id === state.activeRunId);
-      if (runEntry) runEntry.review_progress = state.reviewsData.progress;
-
-      renderSourceMetaCard();
-      renderRunsList();
-      renderMetaAndSteps();
-      renderStatsPanel();
-      renderVideoAndKeyframes();
-      selectKeyframe(0, false);
+      const defaultId =
+        manifest.default_run_id && state.runs.some((r) => r.run_id === manifest.default_run_id)
+          ? manifest.default_run_id
+          : state.runs[0].run_id;
+      await selectDemoRun(defaultId, false);
     } catch (err) {
       renderGlobalBanner(`공개 데모 데이터 로드 실패: ${err.message}`);
       $("runs-list").innerHTML = '<div class="empty-card">샘플 데이터를 불러오지 못했습니다.</div>';

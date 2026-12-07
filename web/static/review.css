@@ -1155,6 +1155,46 @@ body {
   word-break: break-word;
 }
 
+.inkling-retry-history-card {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+}
+
+.inkling-retry-history-card h3 {
+  color: var(--amber-text);
+}
+
+.inkling-error-card {
+  background: var(--red-bg);
+  border-color: var(--red-border);
+}
+
+.inkling-error-card h3 {
+  color: var(--red-text);
+}
+
+.inkling-error-pre {
+  white-space: pre-wrap;
+  margin: 4px 0 8px;
+  font-size: 12.5px;
+  color: var(--red-text);
+}
+
+.attempt-raw-block {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.attempt-raw-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
 @media (max-width: 1120px) {
   .app-layout {
     grid-template-columns: 1fr;

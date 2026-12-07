@@ -22,6 +22,14 @@ DEFAULT_CLASSES = [
     "truck",
 ]
 
+VALID_INKLING_RESOLUTIONS = (
+    "first_attempt_ok",
+    "retry_recovered",
+    "failed_after_retry",
+    "failed_no_retry",
+    "skipped",
+)
+
 
 def write_json(path: str | Path, obj: Any) -> Path:
     target = Path(path)
@@ -242,6 +250,40 @@ def validate_descriptions(obj: Any) -> list[str]:
         errors,
     )
 
+    if "summary" in obj and obj["summary"] is not None:
+        _check_keys(
+            obj["summary"],
+            [
+                "total_frames",
+                "first_attempt_ok_count",
+                "retry_triggered_count",
+                "retry_recovered_count",
+                "final_ok_count",
+                "final_failed_count",
+                "skipped_count",
+                "total_attempts",
+                "total_prompt_tokens",
+                "total_generated_tokens",
+            ],
+            "descriptions.summary",
+            errors,
+        )
+
+    if "retry_policy" in obj and obj["retry_policy"] is not None:
+        _check_keys(
+            obj["retry_policy"],
+            [
+                "max_retries_per_frame",
+                "max_attempts_per_frame",
+                "max_retries_per_run",
+                "initial_max_new_tokens",
+                "retry_max_new_tokens",
+                "max_generated_tokens_per_run",
+            ],
+            "descriptions.retry_policy",
+            errors,
+        )
+
     frames = obj["frames"]
     if not isinstance(frames, list):
         errors.append("descriptions.frames: expected list")
@@ -278,6 +320,49 @@ def validate_descriptions(obj: Any) -> list[str]:
                     errors.append(f"{pfx}.status: invalid value '{fr['status']}'")
                 if not isinstance(fr["truncated"], bool):
                     errors.append(f"{pfx}.truncated: expected bool")
+                if "resolution" in fr and fr["resolution"] is not None:
+                    if fr["resolution"] not in VALID_INKLING_RESOLUTIONS:
+                        errors.append(f"{pfx}.resolution: invalid value '{fr['resolution']}'")
+                if "attempt_count" in fr and fr["attempt_count"] is not None:
+                    if isinstance(fr["attempt_count"], bool) or not isinstance(fr["attempt_count"], int) or fr["attempt_count"] < 0:
+                        errors.append(f"{pfx}.attempt_count: expected non-negative int")
+                if "attempts" in fr and fr["attempts"] is not None:
+                    if not isinstance(fr["attempts"], list):
+                        errors.append(f"{pfx}.attempts: expected list")
+                    else:
+                        for j, att in enumerate(fr["attempts"]):
+                            _check_keys(
+                                att,
+                                [
+                                    "attempt",
+                                    "sampling",
+                                    "prompt_tokens",
+                                    "generated_tokens",
+                                    "finish_reason",
+                                    "truncated",
+                                    "parse_status",
+                                    "parse_error",
+                                    "failure_reason",
+                                    "raw_output",
+                                    "inference_s",
+                                    "accepted",
+                                ],
+                                f"{pfx}.attempts[{j}]",
+                                errors,
+                            )
+                if "detection_input" in fr and fr["detection_input"] is not None:
+                    _check_keys(
+                        fr["detection_input"],
+                        [
+                            "total_count",
+                            "passed_count",
+                            "omitted_count",
+                            "truncated_for_budget",
+                            "selection_rule",
+                        ],
+                        f"{pfx}.detection_input",
+                        errors,
+                    )
     return errors
 
 

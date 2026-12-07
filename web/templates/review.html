@@ -56,6 +56,13 @@
 
           <div class="upload-options-row">
             <label class="option-field">
+              <span>YOLO 모델</span>
+              <select id="job-model-select" aria-label="YOLO 모델 선택">
+                <option value="yolo11n_coco_default">기본 모델 (YOLO11n COCO)</option>
+                <option value="yolo11n_drive_v2_exp">주행 특화 v2 — 실험 (BDD100K 5k)</option>
+              </select>
+            </label>
+            <label class="option-field">
               <span>classes</span>
               <input type="text" id="job-classes-input" value="person,bicycle,car,motorcycle,bus,truck">
             </label>
@@ -71,6 +78,9 @@
               <input type="checkbox" id="job-skip-inkling">
               <span>skip_inkling</span>
             </label>
+          </div>
+          <div id="job-model-hint" class="muted-text" role="status">
+            등록된 모델 목록을 불러오는 중입니다...
           </div>
 
           <div class="upload-progress-box">
@@ -246,7 +256,7 @@
           </div>
 
           <div class="inkling-caution-banner">
-            <strong>주의:</strong> AI가 원본 이미지와 텍스트 bbox 좌표를 대조해 생성한 참고 의견입니다. bbox 번호와 실제 객체를 잘못 대응시킬 수 있으므로(예: <code>kf_00</code>에서 이미 탐지된 좌측 빨간 차량 <code>#2 / track_id=5</code>를 누락 가능성으로 언급) 반드시 원본·검수 이미지와 직접 대조해 사람이 확인하세요.
+            <strong>주의:</strong> AI가 원본 이미지와 텍스트 bbox 좌표를 대조해 생성한 참고 의견입니다. bbox 번호와 실제 객체를 잘못 대응시키거나 이미 탐지된 객체를 누락 가능성으로 언급할 수 있으므로, 반드시 원본·검수 이미지와 직접 대조해 사람이 확인하세요.
           </div>
 
           <div id="inkling-content">

@@ -24,14 +24,14 @@
 ### 2-1. 주행영상 샘플 준비 (`comma2k19` Example_1, 30초 H.264 MP4)
 
 ```bash
-cd /mnt/d/Programming/cctv_project
+cd <PROJECT_ROOT>
 ~/.venvs/cctv-yolo/bin/python tools/prepare_driving_sample.py
 ```
 
 ### 2-2. 비-GPU 연결 검증 (`--dry-run`)
 
 ```bash
-cd /mnt/d/Programming/cctv_project
+cd <PROJECT_ROOT>
 python3 tools/drive_review.py \
   --video samples/driving_01.mp4 \
   --dry-run \
@@ -41,7 +41,7 @@ python3 tools/drive_review.py \
 ### 2-3. 전체 GPU 통합 실행
 
 ```bash
-cd /mnt/d/Programming/cctv_project
+cd <PROJECT_ROOT>
 python3 tools/drive_review.py \
   --video samples/driving_01.mp4
 ```

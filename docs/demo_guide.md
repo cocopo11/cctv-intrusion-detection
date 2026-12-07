@@ -10,7 +10,7 @@
 WSL 프로젝트 루트에서 원클릭 실행 스크립트로 웹 서버와 단일-GPU 분석 워커를 함께 기동합니다.
 
 ```bash
-cd /mnt/d/Programming/cctv_project
+cd <PROJECT_ROOT>
 ./scripts/run_mvp.sh --check-only   # 선택: 사전 환경·포트 점검
 ./scripts/run_mvp.sh                # 웹 서버 + 별도 GPU 워커 기동
 ```

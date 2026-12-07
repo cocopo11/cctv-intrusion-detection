@@ -48,6 +48,9 @@
       allowed_extensions: [".mp4"],
     },
     jobs: [],
+    models: [],
+    defaultModelId: "yolo11n_coco_default",
+    selectedModelId: "yolo11n_coco_default",
     jobsPollTimer: null,
     isPollingJobs: false,
     isSubmittingUpload: false,
@@ -352,6 +355,86 @@
     }
   }
 
+  const SELECTED_MODEL_STORAGE_KEY = "cctv_selected_yolo_model_id";
+
+  function updateSelectedModelHint() {
+    const hintEl = $("job-model-hint");
+    const selectEl = $("job-model-select");
+    if (!hintEl || !selectEl) return;
+    const mid = selectEl.value || state.defaultModelId;
+    state.selectedModelId = mid;
+    try {
+      window.localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, mid);
+    } catch (_) {
+      // Ignore storage restrictions
+    }
+    const found = state.models.find((m) => m.model_id === mid);
+    if (!found) {
+      hintEl.textContent = "선택된 모델 정보를 확인할 수 없습니다.";
+      return;
+    }
+    const shaShort = found.expected_sha256 ? found.expected_sha256.slice(0, 12) : "-";
+    if (!found.available) {
+      hintEl.textContent = `[사용 불가] ${found.unavailable_message || found.unavailable_reason || "가중치 확인 실패"}`;
+      hintEl.style.color = "#dc2626";
+    } else {
+      const expTag = found.experimental ? "[실험] " : "[기본] ";
+      hintEl.textContent = `${expTag}${found.description || found.label} · 버전 ${found.version || "-"} · SHA-256 ${shaShort}...`;
+      hintEl.style.color = "";
+    }
+  }
+
+  async function loadModels() {
+    const selectEl = $("job-model-select");
+    if (!selectEl) return;
+    if (IS_MOCK) {
+      state.models = [
+        {
+          model_id: "yolo11n_coco_default",
+          label: "기본 모델 (YOLO11n COCO)",
+          short_label: "기본 모델",
+          version: "yolo11n-coco-v1",
+          experimental: false,
+          is_default: true,
+          expected_sha256: "0ebbc80d4a76",
+          description: "사전학습 COCO 80클래스 기본 모델",
+          available: true,
+        },
+      ];
+      updateSelectedModelHint();
+      return;
+    }
+    try {
+      const data = await apiGet("/api/models", null);
+      const models = data && Array.isArray(data.models) ? data.models : [];
+      state.models = models;
+      if (data && data.default_model_id) {
+        state.defaultModelId = data.default_model_id;
+      }
+      if (models.length > 0) {
+        let savedModelId = null;
+        try {
+          savedModelId = window.localStorage.getItem(SELECTED_MODEL_STORAGE_KEY);
+        } catch (_) {
+          savedModelId = null;
+        }
+        const prev = savedModelId || selectEl.value;
+        selectEl.innerHTML = models
+          .map((m) => {
+            const unavail = m.available ? "" : ` [사용 불가: ${m.unavailable_reason || "오류"}]`;
+            return `<option value="${escapeHtml(m.model_id)}">${escapeHtml(m.label)}${escapeHtml(unavail)}</option>`;
+          })
+          .join("");
+        const hasPrev = models.some((m) => m.model_id === prev);
+        selectEl.value = hasPrev ? prev : state.defaultModelId;
+      }
+      updateSelectedModelHint();
+    } catch (err) {
+      const hintEl = $("job-model-hint");
+      if (hintEl) hintEl.textContent = `모델 목록 조회 오류: ${err.message}`;
+    }
+  }
+
   function renderRunsList() {
     const container = $("runs-list");
     $("runs-count").textContent = String(state.runs.length);
@@ -365,6 +448,23 @@
         const dryBadge = run.dry_run
           ? '<span class="badge badge-dryrun">dry-run</span>'
           : "";
+        const ym = run.yolo_model || null;
+        const modelBadge = ym && ym.model_label
+          ? `<span class="badge ${ym.experimental ? "badge-amber" : "badge-slate"}">${escapeHtml(ym.experimental ? "주행 특화 v2 — 실험" : (ym.legacy ? "기본(이전)" : "기본 모델"))}</span>`
+          : "";
+        const ih = run.inkling_health || null;
+        let inkHealthBadge = "";
+        if (ih && ih.final_failed_count > 0) {
+          inkHealthBadge = `<span class="badge badge-failed">설명 실패 ${ih.final_failed_count}건</span>`;
+        } else if (ih && ih.retry_recovered_count > 0) {
+          inkHealthBadge = `<span class="badge badge-amber">재시도 복구 ${ih.retry_recovered_count}건</span>`;
+        }
+        const runStatusCls = ih && ih.final_failed_count > 0 && run.status === "success"
+          ? "badge-amber"
+          : statusBadgeClass(run.status);
+        const runStatusLabel = ih && ih.final_failed_count > 0 && run.status === "success"
+          ? "partial(설명 실패)"
+          : run.status;
         const rp = run.review_progress;
         let reviewBadge = "";
         if (rp && rp.total_keyframes > 0) {
@@ -381,8 +481,10 @@
             <div class="run-item-top">
               <span class="run-id-text">${escapeHtml(run.run_id)}</span>
               <span class="inline-badges">
+                ${modelBadge}
                 ${dryBadge}
-                <span class="badge ${statusBadgeClass(run.status)}">${escapeHtml(run.status)}</span>
+                ${inkHealthBadge}
+                <span class="badge ${runStatusCls}">${escapeHtml(runStatusLabel)}</span>
               </span>
             </div>
             <div class="run-item-meta">
@@ -418,10 +520,32 @@
       `시작: ${fmtTime(summary.started_at)} · 종료: ${fmtTime(summary.finished_at)}`;
 
     const badges = [];
+    const yoloSummary = modelMeta.yolo_summary || null;
+    if (yoloSummary && yoloSummary.model_label) {
+      badges.push(
+        `<span id="run-model-badge" class="badge ${yoloSummary.experimental ? "badge-amber" : "badge-blue"}">${escapeHtml(yoloSummary.model_label)}</span>`
+      );
+    }
     if (detail.dry_run) badges.push('<span class="badge badge-dryrun">dry-run</span>');
+    const inkDegraded = Boolean(inkMeta && inkMeta.has_degraded_inkling);
+    const headerStatusLabel = inkDegraded && detail.status === "success"
+      ? "partial (일부 설명 실패)"
+      : (detail.status || "unknown");
+    const headerStatusCls = inkDegraded && detail.status === "success"
+      ? "badge-amber"
+      : statusBadgeClass(detail.status);
     badges.push(
-      `<span class="badge ${statusBadgeClass(detail.status)}">${escapeHtml(detail.status || "unknown")}</span>`
+      `<span id="run-status-badge" class="badge ${headerStatusCls}">${escapeHtml(headerStatusLabel)}</span>`
     );
+    if (inkDegraded) {
+      badges.push(
+        `<span class="badge badge-failed">Inkling 최종 실패 ${inkMeta.final_failed_count}건</span>`
+      );
+    } else if (inkMeta && (inkMeta.retry_recovered_count ?? 0) > 0) {
+      badges.push(
+        `<span class="badge badge-amber">Inkling 재시도 복구 ${inkMeta.retry_recovered_count}건</span>`
+      );
+    }
     const val = detail.validation || {};
     const valErrors = ["detections", "keyframes", "descriptions", "summary"].reduce(
       (acc, key) => acc + (Array.isArray(val[key]) ? val[key].length : 0),
@@ -446,29 +570,51 @@
         ? Object.values(yoloMeta.classes).join(", ")
         : fmtVal(cfg.classes);
 
+    const ySum = modelMeta.yolo_summary || {};
+    const shaVal = ySum.weights_sha256 || yoloMeta.weights_sha256 || cfg.weights_sha256 || null;
     renderKvList($("yolo-config-dl"), [
+      ["모델", fmtVal(ySum.model_label || yoloMeta.model_label || cfg.model_label || yoloMeta.weights || cfg.model)],
+      ["model_id / 버전", `${fmtVal(ySum.model_id || yoloMeta.model_id || cfg.model_id)} / ${fmtVal(ySum.model_version || yoloMeta.model_version || cfg.model_version)}`],
       ["weights", fmtVal(yoloMeta.weights || cfg.model)],
+      ["SHA-256", shaVal ? `${String(shaVal).slice(0, 16)}...` : "미기록 (이전 실행)"],
       ["classes", yoloClasses || "-"],
       ["conf / iou", `${fmtVal(yoloMeta.conf ?? cfg.conf)} / ${fmtVal(yoloMeta.iou ?? cfg.iou)}`],
-      ["imgsz", fmtVal(yoloMeta.imgsz ?? cfg.imgsz)],
-      ["tracker", fmtVal(yoloMeta.tracker || "bytetrack.yaml")],
+      ["imgsz / tracker", `${fmtVal(yoloMeta.imgsz ?? cfg.imgsz)} / ${fmtVal(yoloMeta.tracker || "bytetrack.yaml")}`],
     ]);
 
+    const retryPolicy = (inkMeta && inkMeta.retry_policy) || null;
+    const retryPolicyText = retryPolicy
+      ? `최대 ${retryPolicy.max_retries_per_frame}회 / retry ${retryPolicy.retry_max_new_tokens} tok`
+      : "미기록 (이전 실행)";
     renderKvList($("inkling-config-dl"), [
       ["model", fmtVal(inkModel.model_id || cfg.inkling_model)],
       ["max_model_len", fmtVal(inkModel.max_model_len ?? cfg.max_model_len)],
       ["gpu_util", fmtVal(inkModel.gpu_memory_utilization ?? cfg.gpu_memory_utilization)],
       ["max_new_tokens", fmtVal(inkModel.max_new_tokens ?? cfg.inkling_max_new_tokens)],
+      ["재시도 정책", retryPolicyText],
       ["reasoning_effort", fmtVal(inkModel.reasoning_effort ?? cfg.reasoning_effort)],
     ]);
 
     // Inkling quality summary badges
     const qBadges = [];
     if (inkMeta) {
+      const frameCnt = inkMeta.frame_count ?? 0;
+      const firstOk = inkMeta.first_attempt_ok_count ?? 0;
+      const retryOk = inkMeta.retry_recovered_count ?? 0;
+      const finalFail = inkMeta.final_failed_count ?? 0;
       const truncCnt = inkMeta.truncated_count ?? 0;
       const failCnt = inkMeta.parse_failed_count ?? 0;
       const errCnt = inkMeta.error_count ?? 0;
       const skipCnt = inkMeta.skipped_count ?? 0;
+      qBadges.push(
+        `<span class="badge ${firstOk > 0 && finalFail === 0 && retryOk === 0 ? "badge-success" : "badge-slate"}">최초 성공 ${firstOk}건</span>`
+      );
+      qBadges.push(
+        `<span class="badge ${retryOk > 0 ? "badge-amber" : "badge-slate"}">재시도 성공 ${retryOk}건</span>`
+      );
+      qBadges.push(
+        `<span class="badge ${finalFail > 0 ? "badge-failed" : "badge-slate"}">최종 실패 ${finalFail}건</span>`
+      );
       qBadges.push(
         `<span class="badge ${truncCnt > 0 ? "badge-amber" : "badge-slate"}">출력 잘림 ${truncCnt}건</span>`
       );
@@ -480,6 +626,9 @@
       }
       if (skipCnt > 0) {
         qBadges.push(`<span class="badge badge-blue">건너뜀 ${skipCnt}건</span>`);
+      }
+      if (frameCnt > 0 && finalFail > 0) {
+        qBadges.push('<span class="badge badge-amber">일부 설명 실패 · YOLO/검수 정상</span>');
       }
     } else {
       qBadges.push('<span class="badge badge-slate">Inkling 요약 없음</span>');
@@ -646,6 +795,17 @@
         const revStatus = revItem ? revItem.status : "unreviewed";
         const revLabel = REVIEW_STATUS_LABELS[revStatus] || revStatus;
         const revCls = REVIEW_STATUS_BADGE_CLASSES[revStatus] || "badge-slate";
+        const inkRes = kf.inkling ? kf.inkling.resolution : null;
+        let aiBadge = "";
+        if (inkRes === "first_attempt_ok") {
+          aiBadge = '<span class="badge badge-success">AI 최초 성공</span>';
+        } else if (inkRes === "retry_recovered") {
+          aiBadge = '<span class="badge badge-amber">AI 재시도 성공</span>';
+        } else if (inkRes === "failed_after_retry" || inkRes === "failed_no_retry") {
+          aiBadge = '<span class="badge badge-failed">AI 최종 실패</span>';
+        } else if (inkRes === "skipped") {
+          aiBadge = '<span class="badge badge-blue">AI 건너뜀</span>';
+        }
         return `
           <button type="button" class="kf-btn${activeCls}" data-kf-index="${idx}">
             <img src="${escapeHtml(thumbUrl)}" alt="kf_${String(kf.index).padStart(2, "0")} 썸네일">
@@ -653,6 +813,7 @@
             <div class="kf-btn-meta">t=${fmtNum(kf.time_s, 3, "s")} | frame=${fmtVal(kf.frame_index)}</div>
             <div class="kf-btn-badges">
               <span class="badge ${revCls}">${escapeHtml(revLabel)}</span>
+              ${aiBadge}
             </div>
           </button>
         `;
@@ -882,41 +1043,113 @@
       return;
     }
 
+    const resolution = ink.resolution || (
+      ink.parse_status === "ok" && !ink.truncated && ink.status === "ok"
+        ? "first_attempt_ok"
+        : "failed_no_retry"
+    );
+    const attemptCount = ink.attempt_count || (Array.isArray(ink.attempts) ? ink.attempts.length : 1);
+    const detIn = ink.detection_input || null;
+
+    let resBadgeHtml = '<span class="badge badge-slate">상태 미확인</span>';
+    if (resolution === "first_attempt_ok") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-success">최초 성공 (${attemptCount}회 시도)</span>`;
+    } else if (resolution === "retry_recovered") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-amber">재시도 후 성공 (${attemptCount}회 시도)</span>`;
+    } else if (resolution === "failed_after_retry") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-failed">최종 실패 (재시도 ${attemptCount}회 후 실패)</span>`;
+    } else if (resolution === "failed_no_retry") {
+      resBadgeHtml = `<span id="inkling-resolution-badge" class="badge badge-failed">최종 실패 (파싱/생성 실패)</span>`;
+    }
+
     const badges = [
-      `<span class="badge ${ink.parse_status === "ok" ? "badge-success" : "badge-amber"}">parse: ${escapeHtml(ink.parse_status)}</span>`,
+      resBadgeHtml,
+      `<span class="badge ${ink.parse_status === "ok" ? "badge-success" : "badge-failed"}">parse: ${escapeHtml(ink.parse_status)}</span>`,
       `<span class="badge badge-slate">finish: ${escapeHtml(ink.finish_reason || "-")}</span>`,
       `<span class="badge ${ink.truncated ? "badge-amber" : "badge-slate"}">truncated: ${ink.truncated ? "true (잘림 주의)" : "false"}</span>`,
       `<span class="badge badge-slate">tokens: ${fmtVal(ink.prompt_tokens)} → ${fmtVal(ink.generated_tokens)}</span>`,
       `<span class="badge badge-slate">${fmtNum(ink.inference_s, 3, "s")}</span>`,
     ];
+    if (detIn && detIn.total_count !== undefined) {
+      const omitText = detIn.omitted_count > 0 ? ` · 생략 ${detIn.omitted_count}` : "";
+      badges.push(
+        `<span class="badge ${detIn.omitted_count > 0 ? "badge-amber" : "badge-slate"}">탐지 전달 ${detIn.passed_count}/${detIn.total_count}${omitText}</span>`
+      );
+    }
     metaBadges.innerHTML = badges.join("");
 
-    if (ink.status === "error") {
+    const attempts = Array.isArray(ink.attempts) ? ink.attempts : [];
+    const renderAttemptsRawHtml = (openByDefault) => {
+      if (attempts.length > 1) {
+        const blocks = attempts.map((att) => {
+          const attLabel = att.accepted ? "채택됨 (성공)" : "실패";
+          const samp = att.sampling || {};
+          const metaLine = `finish=${att.finish_reason || "-"} · truncated=${Boolean(att.truncated)} · tokens=${fmtVal(att.prompt_tokens)}→${fmtVal(att.generated_tokens)} · max_new_tokens=${fmtVal(samp.max_new_tokens)} · ${fmtNum(att.inference_s, 2, "s")}`;
+          const errLine = att.failure_reason ? `<div class="muted-text">사유: ${escapeHtml(att.failure_reason)}</div>` : "";
+          return `
+            <div class="attempt-raw-block">
+              <div class="attempt-raw-header"><strong>시도 #${att.attempt} — ${attLabel}</strong> <span class="muted-text">${escapeHtml(metaLine)}</span></div>
+              ${errLine}
+              <pre class="raw-output-pre">${escapeHtml(att.raw_output || "(원문 없음)")}</pre>
+            </div>
+          `;
+        }).join("");
+        return `
+          <details class="raw-output-details"${openByDefault ? " open" : ""}>
+            <summary>시도별 출력 원문 보기 (총 ${attempts.length}회 시도 · 최초 실패 이력 포함)</summary>
+            ${blocks}
+          </details>
+        `;
+      }
+      return `
+        <details class="raw-output-details"${openByDefault ? " open" : ""}>
+          <summary>출력 원문 (raw_output)</summary>
+          <pre class="raw-output-pre">${escapeHtml(ink.raw_output || "(원문 없음)")}</pre>
+        </details>
+      `;
+    };
+
+    const isFinalFailed = (
+      ink.status === "error" ||
+      ink.parse_status === "failed" ||
+      resolution === "failed_after_retry" ||
+      resolution === "failed_no_retry"
+    );
+
+    if (isFinalFailed) {
+      const failDetails = attempts.length > 0
+        ? attempts
+            .map((a) => `시도 #${a.attempt}: ${a.failure_reason || a.parse_error || "실패"} (finish=${a.finish_reason || "-"}, tokens=${fmtVal(a.prompt_tokens)}→${fmtVal(a.generated_tokens)})`)
+            .join("\n")
+        : (ink.error || ink.parse_error || "Inkling JSON 출력 검증에 실패했습니다.");
       content.innerHTML = `
         <div class="inkling-cards">
-          <div class="inkling-card observation-card">
-            <h3>추론 상태 참고</h3>
-            <p>${escapeHtml(ink.error || "프레임 추론 중 오류가 발생했습니다.")}</p>
+          <div class="inkling-card inkling-error-card" id="inkling-final-failure-card">
+            <h3>Inkling 설명 생성 최종 실패 (${attemptCount}회 시도)</h3>
+            <p class="inkling-error-pre">${escapeHtml(failDetails)}</p>
+            <p class="muted-text">잘린 JSON을 임의로 보정하지 않고 실패 상태를 유지했습니다. 좌측 YOLO 탐지 목록·BBox 비교 및 아래 ‘사람 검수 기록’ 저장은 정상 사용할 수 있습니다.</p>
           </div>
-          ${ink.raw_output ? `
-            <details class="raw-output-details">
-              <summary>출력 원문 (raw_output)</summary>
-              <pre class="raw-output-pre">${escapeHtml(ink.raw_output)}</pre>
-            </details>
-          ` : ""}
+          ${renderAttemptsRawHtml(true)}
         </div>
       `;
       return;
     }
 
+    const retryHistoryHtml = resolution === "retry_recovered"
+      ? `
+        <div class="inkling-card inkling-retry-history-card" id="inkling-retry-history-card">
+          <h3>1차 시도 실패 이력 (재시도로 복구됨)</h3>
+          <p>${escapeHtml(ink.initial_failure_reason || "1차 시도 출력 검증 실패 후 2차 시도에서 유효 JSON으로 복구되었습니다.")}</p>
+        </div>
+      `
+      : "";
+
     const obsText = ink.observation || "(파싱된 관찰 내용이 없습니다)";
     const revText = ink.review_notes || "(파싱된 검수 참고 의견이 없습니다)";
-    const parseErrHtml = ink.parse_error
-      ? `<div class="inkling-card"><h3>파싱 참고 정보</h3><p>${escapeHtml(ink.parse_error)}</p></div>`
-      : "";
 
     content.innerHTML = `
       <div class="inkling-cards">
+        ${retryHistoryHtml}
         <div class="inkling-card observation-card">
           <h3>관찰 내용 (모델 생성)</h3>
           <p>${escapeHtml(obsText)}</p>
@@ -925,11 +1158,7 @@
           <h3>검수 참고 의견 — AI 제안, 사람 확인 필요</h3>
           <p>${escapeHtml(revText)}</p>
         </div>
-        ${parseErrHtml}
-        <details class="raw-output-details">
-          <summary>출력 원문 (raw_output)</summary>
-          <pre class="raw-output-pre">${escapeHtml(ink.raw_output || "(원문 없음)")}</pre>
-        </details>
+        ${renderAttemptsRawHtml(false)}
       </div>
     `;
   }
@@ -1436,11 +1665,18 @@
       state.currentSignature = null;
       state.currentIdempotencyKey = null;
     };
-    ["video-upload-input", "job-classes-input", "job-conf-input", "job-max-kf-input", "job-skip-inkling"].forEach(
+    ["video-upload-input", "job-model-select", "job-classes-input", "job-conf-input", "job-max-kf-input", "job-skip-inkling"].forEach(
       (id) => {
-        $(id).addEventListener("change", resetIdempotency);
+        const el = $(id);
+        if (el) el.addEventListener("change", resetIdempotency);
       }
     );
+    const modelSelectEl = $("job-model-select");
+    if (modelSelectEl) {
+      modelSelectEl.addEventListener("change", () => {
+        updateSelectedModelHint();
+      });
+    }
 
     $("upload-submit-btn").addEventListener("click", () => {
       handleUploadAndSubmit();
@@ -1488,6 +1724,18 @@
       return;
     }
 
+    const modelId = ($("job-model-select") && $("job-model-select").value) || state.defaultModelId;
+    const selectedModel = state.models.find((m) => m.model_id === modelId);
+    if (selectedModel && !selectedModel.available) {
+      setUploadUiState(
+        "error",
+        "대기",
+        0,
+        `선택한 모델을 사용할 수 없습니다: ${selectedModel.unavailable_message || selectedModel.unavailable_reason}`
+      );
+      return;
+    }
+
     const classes = $("job-classes-input").value.trim() || "person,bicycle,car,motorcycle,bus,truck";
     const conf = Number($("job-conf-input").value);
     const maxKeyframes = Number($("job-max-kf-input").value);
@@ -1502,7 +1750,7 @@
       return;
     }
 
-    const signature = `${file.name}:${file.size}:${file.lastModified}:${classes}:${conf}:${maxKeyframes}:${skipInkling}`;
+    const signature = `${file.name}:${file.size}:${file.lastModified}:${modelId}:${classes}:${conf}:${maxKeyframes}:${skipInkling}`;
     const idempotencyKey = getStableIdempotencyKey(signature);
 
     state.isSubmittingUpload = true;
@@ -1553,6 +1801,7 @@
         upload_id: uploadData.upload_id,
         idempotency_key: idempotencyKey,
         config: {
+          model_id: modelId,
           classes,
           conf,
           max_keyframes: maxKeyframes,
@@ -1596,7 +1845,21 @@
         const steps = obs.steps || {};
         const savedK = obs.inkling_saved_frames ?? 0;
         const targetN = obs.inkling_target_frames ?? 0;
-        const inkLabel = targetN > 0 ? `Inkling 설명 (저장 ${savedK}/${targetN}장)` : "Inkling 설명";
+        const okK = obs.inkling_ok_frames;
+        const retryK = obs.inkling_retry_recovered_frames ?? 0;
+        const failK = obs.inkling_failed_frames ?? 0;
+        let inkLabel = "Inkling 설명";
+        if (targetN > 0 && okK !== null && okK !== undefined) {
+          if (failK > 0) {
+            inkLabel = `Inkling 설명 (성공 ${okK}/${targetN} · 실패 ${failK})`;
+          } else if (retryK > 0) {
+            inkLabel = `Inkling 설명 (성공 ${okK}/${targetN} · 재시도 복구 ${retryK})`;
+          } else {
+            inkLabel = `Inkling 설명 (성공 ${okK}/${targetN}장)`;
+          }
+        } else if (targetN > 0) {
+          inkLabel = `Inkling 설명 (저장 ${savedK}/${targetN}장)`;
+        }
         const errHtml = job.error_message
           ? `<div class="job-error-msg">오류: ${escapeHtml(job.error_message)}</div>`
           : "";
@@ -1604,18 +1867,24 @@
           ? `<button type="button" class="btn-open-job-run" data-open-run-id="${escapeHtml(job.run_id)}">결과·검수 화면 열기</button>`
           : "";
 
+        const jModel = job.model || {};
+        const jModelLabel = jModel.short_label || jModel.label || "기본 모델";
+        const jModelCls = jModel.experimental ? "badge-amber" : "badge-slate";
+        const jModelSha = jModel.weights_sha256 ? ` · sha256=${String(jModel.weights_sha256).slice(0, 10)}` : "";
+
         return `
           <div class="job-card" data-job-id="${escapeHtml(job.job_id)}">
             <div class="job-card-top">
               <div class="job-card-title">
                 <strong>${escapeHtml(job.job_id)}</strong>
                 <span>${escapeHtml(job.original_filename || "-")}</span>
+                <span class="badge ${jModelCls}">${escapeHtml(jModelLabel)}</span>
                 <span class="badge ${statusBadgeClass(job.status)}">${escapeHtml(job.status_label || job.status)}</span>
               </div>
               <div>${openBtn}</div>
             </div>
             <div class="job-card-meta">
-              생성: ${escapeHtml(fmtTime(job.created_at))} · 완료: ${escapeHtml(fmtTime(job.finished_at))} · ${escapeHtml(obs.summary_text || "-")}
+              생성: ${escapeHtml(fmtTime(job.created_at))} · 완료: ${escapeHtml(fmtTime(job.finished_at))}${escapeHtml(jModelSha)} · ${escapeHtml(obs.summary_text || "-")}
             </div>
             <div class="job-stage-badges">
               ${jobStepBadge("입력 확인", steps.video_check)}
@@ -1698,6 +1967,7 @@
   async function init() {
     bindEvents();
     await loadHealth();
+    await loadModels();
     try {
       await loadRuns(true);
     } catch (err) {

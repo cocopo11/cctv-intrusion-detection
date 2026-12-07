@@ -16,7 +16,7 @@
 
 ## 3. 실행 명령 및 환경
 
-- **환경**: WSL2 Ubuntu, NVIDIA GeForce RTX 5090, `/home/sunyang/.venvs/cctv-yolo/bin/python` (Python `3.13.13`, `torch 2.14.1+cu130`, `cudnn 92400`)
+- **환경**: WSL2 Ubuntu, NVIDIA GeForce RTX 5090, `~/.venvs/cctv-yolo/bin/python` (Python `3.13.13`, `torch 2.14.1+cu130`, `cudnn 92400`)
 - **입력 영상**: `test.mp4` (`320x240`, `29.969 fps`, `649` 프레임)
 - **실행 명령**:
   ```bash

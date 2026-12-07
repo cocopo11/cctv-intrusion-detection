@@ -15,8 +15,8 @@
 
 | 가상환경 | 용도 | 베이스 Python | 핵심 패키지 (실제 설치 버전) | 잠금 파일 |
 | --- | --- | --- | --- | --- |
-| `~/.venvs/cctv-web` | 웹 서버(`web.review_server`) · 워커(`web.job_worker`) | `/home/sunyang/miniconda/bin/python3.13` (`Python 3.13.13`) | `Flask==3.1.3`, `Werkzeug==3.1.9`, `Jinja2==3.1.6` (ML/GPU 패키지 없음) | [`envs/web-requirements.lock.txt`](../envs/web-requirements.lock.txt) |
-| `~/.venvs/cctv-yolo` | YOLO 탐지·추적(`tools/yolo_*.py`) | `/home/sunyang/miniconda/bin/python3.13` (`Python 3.13.13`) | `torch==2.14.1+cu130`, `torchvision==0.29.1+cu130`, `nvidia-cudnn-cu13==9.24.0.43`, `ultralytics==8.4.224`, `opencv-python-headless==5.1.0.95`, `lap==0.5.14` | [`envs/yolo-requirements.lock.txt`](../envs/yolo-requirements.lock.txt) |
+| `~/.venvs/cctv-web` | 웹 서버(`web.review_server`) · 워커(`web.job_worker`) | `~/miniconda/bin/python3.13` (`Python 3.13.13`) | `Flask==3.1.3`, `Werkzeug==3.1.9`, `Jinja2==3.1.6` (ML/GPU 패키지 없음) | [`envs/web-requirements.lock.txt`](../envs/web-requirements.lock.txt) |
+| `~/.venvs/cctv-yolo` | YOLO 탐지·추적(`tools/yolo_*.py`) | `~/miniconda/bin/python3.13` (`Python 3.13.13`) | `torch==2.14.1+cu130`, `torchvision==0.29.1+cu130`, `nvidia-cudnn-cu13==9.24.0.43`, `ultralytics==8.4.224`, `opencv-python-headless==5.1.0.95`, `lap==0.5.14` | [`envs/yolo-requirements.lock.txt`](../envs/yolo-requirements.lock.txt) |
 | `~/.venvs/cctv-inkling` | Inkling-2-Mini vLLM 추론(`tools/inkling_*.py`) | `/usr/bin/python3.12` (`Python 3.12.3`) | `vllm==0.34.1rc1.dev457+g08c86d273` (commit `08c86d2`), `torch==2.14.0+cu132`, `nvidia-cudnn-cu13==9.24.0.43`, `transformers==5.24.1`, `huggingface_hub==2.5.0`, `pillow==13.0.0`, `safetensors==0.8.0`, `uv==0.13.10` | [`envs/inkling-requirements.lock.txt`](../envs/inkling-requirements.lock.txt) |
 
 ## 3. 설치 출처 및 환경 이슈 해결 근거
@@ -32,11 +32,11 @@
 
 ```bash
 # 1) Web 전용 venv
-/home/sunyang/miniconda/bin/python3.13 -m venv ~/.venvs/cctv-web
+~/miniconda/bin/python3.13 -m venv ~/.venvs/cctv-web
 ~/.venvs/cctv-web/bin/pip install "flask>=3.1,<3.2"
 
 # 2) YOLO 전용 venv (PyTorch cu130 인덱스 + Ultralytics)
-/home/sunyang/miniconda/bin/python3.13 -m venv ~/.venvs/cctv-yolo
+~/miniconda/bin/python3.13 -m venv ~/.venvs/cctv-yolo
 ~/.venvs/cctv-yolo/bin/pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
 ~/.venvs/cctv-yolo/bin/pip install ultralytics opencv-python-headless lap
 

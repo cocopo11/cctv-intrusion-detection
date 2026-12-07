@@ -23,6 +23,7 @@ from web.review_store import (  # noqa: E402
     validate_review_payload,
 )
 from web.run_repository import RepositoryError, RunRepository  # noqa: E402
+from yolo_model_registry import DEFAULT_MODEL_ID  # noqa: E402
 
 HEAVY_MODULES = ("torch", "ultralytics", "vllm", "cv2")
 
@@ -64,6 +65,7 @@ def create_app(
     max_video_duration_s: float = 180.0,
     yolo_python: str = "~/.venvs/cctv-yolo/bin/python",
     probe_runner: Any = None,
+    model_registry: dict[str, dict[str, Any]] | None = None,
 ) -> Flask:
     """Create and configure the Flask review application."""
     web_dir = Path(__file__).resolve().parent
@@ -85,6 +87,7 @@ def create_app(
         max_video_duration_s=max_video_duration_s,
         yolo_python=yolo_python,
         probe_runner=probe_runner,
+        model_registry=model_registry,
     )
     app.extensions["run_repository"] = repo
     app.extensions["review_store"] = review_store
@@ -128,8 +131,18 @@ def create_app(
                     "max_video_duration_s": job_store.max_video_duration_s,
                     "allowed_extensions": [".mp4"],
                 },
+                "default_model_id": DEFAULT_MODEL_ID,
                 "model_loaded": bool(loaded_heavy),
                 "loaded_heavy_modules": loaded_heavy,
+            }
+        )
+
+    @app.route("/api/models", methods=["GET"])
+    def api_models() -> tuple[Any, int]:
+        return _ok(
+            {
+                "default_model_id": DEFAULT_MODEL_ID,
+                "models": job_store.list_models(),
             }
         )
 

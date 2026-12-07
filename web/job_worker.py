@@ -23,6 +23,11 @@ for _p in (str(_REPO_ROOT), str(_TOOLS_DIR)):
         sys.path.insert(0, _p)
 
 from web.job_store import JobStore, utc_now_iso  # noqa: E402
+from yolo_model_registry import (  # noqa: E402
+    MODEL_REGISTRY,
+    resolve_weights_path,
+    verify_pinned_weights,
+)
 
 
 class WorkerLockError(RuntimeError):
@@ -93,6 +98,19 @@ def build_drive_review_command(
         "--max-keyframes",
         str(cfg["max_keyframes"]),
     ]
+    if cfg.get("weights_relpath"):
+        w_path = Path(str(cfg["weights_relpath"]))
+        if not w_path.is_absolute():
+            w_path = (project_root / w_path).resolve()
+        cmd.extend(["--model", str(w_path)])
+    if cfg.get("model_id"):
+        cmd.extend(["--model-id", str(cfg["model_id"])])
+    if cfg.get("model_version"):
+        cmd.extend(["--model-version", str(cfg["model_version"])])
+    if cfg.get("model_label"):
+        cmd.extend(["--model-label", str(cfg["model_label"])])
+    if cfg.get("weights_sha256"):
+        cmd.extend(["--expected-weights-sha256", str(cfg["weights_sha256"])])
     if cfg.get("skip_inkling"):
         cmd.append("--skip-inkling")
     if cfg.get("dry_run"):
@@ -173,6 +191,38 @@ class JobWorker:
             log_path = (self.store.project_root / log_path).resolve()
         log_path.parent.mkdir(parents=True, exist_ok=True)
 
+        # Verify pinned model weights & SHA-256 before executing (never silently substitute)
+        cfg = json.loads(job["config_json"])
+        pinned_sha = cfg.get("weights_sha256")
+        pinned_rel = cfg.get("weights_relpath")
+        pinned_mid = cfg.get("model_id")
+        if pinned_mid and pinned_sha:
+            reg = self.store.model_registry if self.store.model_registry is not None else MODEL_REGISTRY
+            if pinned_mid not in reg:
+                err_msg = f"Pinned model_id {pinned_mid!r} is no longer registered."
+                with log_path.open("a", encoding="utf-8") as lf:
+                    lf.write(f"# Failed pre-execution model check at {utc_now_iso()}: {err_msg}\n")
+                self.store.finish_job(job_id, status="failed", return_code=1, error_message=err_msg)
+                self._active_job_id = None
+                return
+            weights_path = (
+                resolve_weights_path(reg[pinned_mid], self.store.project_root)
+                if not pinned_rel
+                else (
+                    Path(pinned_rel).resolve()
+                    if Path(pinned_rel).is_absolute()
+                    else (self.store.project_root / pinned_rel).resolve()
+                )
+            )
+            ok_hash, _, hash_err = verify_pinned_weights(weights_path, str(pinned_sha))
+            if not ok_hash:
+                err_msg = hash_err or f"Pinned weights verification failed for {pinned_mid}"
+                with log_path.open("a", encoding="utf-8") as lf:
+                    lf.write(f"# Failed pre-execution model check at {utc_now_iso()}: {err_msg}\n")
+                self.store.finish_job(job_id, status="failed", return_code=1, error_message=err_msg)
+                self._active_job_id = None
+                return
+
         if self.command_builder is not None:
             cmd = self.command_builder(job)
         else:
@@ -233,6 +283,15 @@ class JobWorker:
                     elif rc_final == 2:
                         status = "partial"
                         err = "Pipeline completed partially (exit code 2)"
+                        summary_path = self.store.runs_root / str(job["run_id"]) / "summary.json"
+                        if summary_path.is_file():
+                            try:
+                                sum_doc = json.loads(summary_path.read_text(encoding="utf-8"))
+                                ink_step = (sum_doc.get("steps") or {}).get("inkling") or {}
+                                if ink_step.get("error"):
+                                    err = f"부분 성공: {ink_step['error']}"
+                            except Exception:
+                                pass
                     else:
                         status = "failed"
                         err = f"Pipeline exited with code {rc_final}"

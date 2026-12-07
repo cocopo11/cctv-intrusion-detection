@@ -58,7 +58,7 @@ Pre-download weights to `~/.cache/huggingface/hub` (network only, no GPU):
 Run single-image inference (verified on RTX 5090):
 
 ```bash
-~/.venvs/cctv-inkling/bin/python /mnt/d/Programming/cctv_project/tools/inkling_image_test.py \
+~/.venvs/cctv-inkling/bin/python tools/inkling_image_test.py \
   --image snapshots/intrusion_20260619_181436.jpg \
   --prompt "Describe what you see in this CCTV image in detail, including any people, their actions, and the surrounding scene." \
   --out runs/inkling \

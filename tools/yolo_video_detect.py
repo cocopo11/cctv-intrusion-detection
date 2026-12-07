@@ -24,6 +24,11 @@ from pipeline_schema import (  # noqa: E402
     validate_keyframes,
     write_json,
 )
+from yolo_model_registry import (  # noqa: E402
+    CLASS_NAME_ALIASES,
+    compute_file_sha256,
+    verify_pinned_weights,
+)
 
 CLASS_PALETTE: list[tuple[int, int, int]] = [
     (56, 200, 56),   # green
@@ -43,6 +48,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--video", required=True, help="Input video file path")
     parser.add_argument("--out", default=None, help="Output run directory")
     parser.add_argument("--model", default="yolo11n.pt", help="YOLO weights path")
+    parser.add_argument("--model-id", default=None, help="Optional registered model ID")
+    parser.add_argument("--model-version", default=None, help="Optional registered model version")
+    parser.add_argument("--model-label", default=None, help="Optional human-readable model label")
+    parser.add_argument(
+        "--expected-sha256",
+        default=None,
+        help="Optional expected SHA-256 digest of --model weights (fails if mismatched)",
+    )
     parser.add_argument(
         "--classes",
         default=",".join(DEFAULT_CLASSES),
@@ -128,7 +141,13 @@ def resolve_classes(
     else:
         names_map = {int(k): str(v) for k, v in model_names.items()}
 
-    name_to_id = {name.strip().lower(): cid for cid, name in names_map.items()}
+    name_to_id: dict[str, int] = {}
+    for cid, name in names_map.items():
+        low = name.strip().lower()
+        name_to_id[low] = cid
+        canon = CLASS_NAME_ALIASES.get(low)
+        if canon and canon not in name_to_id:
+            name_to_id[canon] = cid
     tokens = [tok.strip() for tok in classes_arg.split(",") if tok.strip()]
     if not tokens:
         raise ValueError("--classes must contain at least one class name or ID")
@@ -139,7 +158,11 @@ def resolve_classes(
         try:
             cid = int(tok)
         except ValueError:
-            cid_opt = name_to_id.get(tok.lower())
+            low = tok.lower()
+            lookup = CLASS_NAME_ALIASES.get(low, low)
+            cid_opt = name_to_id.get(lookup)
+            if cid_opt is None:
+                cid_opt = name_to_id.get(low)
             if cid_opt is None:
                 raise ValueError(
                     f"Unknown class name '{tok}'. Available sample: {list(names_map.values())[:10]}"
@@ -386,9 +409,23 @@ def main() -> int:
         query_nvidia_smi_memory_mib(cuda_index) if cuda_index is not None else None
     )
 
+    weights_file = Path(args.model)
+    weights_sha256: str | None = None
+    if args.expected_sha256:
+        ok_hash, actual_sha, hash_err = verify_pinned_weights(weights_file, args.expected_sha256)
+        if not ok_hash:
+            print(f"[ERROR] {hash_err}", file=sys.stderr)
+            return 1
+        weights_sha256 = actual_sha
+    elif weights_file.is_file():
+        try:
+            weights_sha256 = compute_file_sha256(weights_file)
+        except OSError:
+            weights_sha256 = None
+
     print(
-        f"[INFO] Loading model={args.model}, device={args.device}, imgsz={args.imgsz}, "
-        f"conf={args.conf}, iou={args.iou}, tracker={args.tracker}",
+        f"[INFO] Loading model={args.model} (model_id={args.model_id}, sha256={weights_sha256[:12] if weights_sha256 else None}), "
+        f"device={args.device}, imgsz={args.imgsz}, conf={args.conf}, iou={args.iou}, tracker={args.tracker}",
         flush=True,
     )
     t_load_start = time.perf_counter()
@@ -550,6 +587,10 @@ def main() -> int:
         "video": video_block,
         "model": {
             "weights": args.model,
+            "model_id": args.model_id,
+            "model_version": args.model_version,
+            "model_label": args.model_label,
+            "weights_sha256": weights_sha256,
             "device": runtime_device_str,
             "imgsz": args.imgsz,
             "conf": args.conf,

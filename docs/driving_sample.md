@@ -36,6 +36,6 @@ ffmpeg -hide_banner -y -r 20.000400 -i ~/datasets/comma2k19/Example_1_seg40/vide
 ## 4. 재현 명령 (WSL)
 
 ```bash
-cd /mnt/d/Programming/cctv_project
+cd <PROJECT_ROOT>
 ~/.venvs/cctv-yolo/bin/python tools/prepare_driving_sample.py
 ```

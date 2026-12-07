@@ -1,8 +1,9 @@
 {
-  "demo_format_version": "1.0",
+  "demo_format_version": "2.0",
   "pipeline_schema_version": "1.0",
-  "source_run_id": "20261201_230426_driving_01",
-  "exported_at": "2026-12-02T11:16:06.460389+00:00",
+  "default_run_id": "demo_default_coco",
+  "source_run_id": "20261205_104120_driving_01_8b8f17",
+  "exported_at": "2026-12-07T05:45:12.003314+00:00",
   "mode": "static_public_demo",
   "sample_source": {
     "dataset": "commaai/comma2k19",
@@ -11,19 +12,153 @@
     "repository_url": "https://github.com/commaai/comma2k19",
     "filename": "driving_01.mp4",
     "sha256": "2a765f83479f0cc12ee00d31135300eb36c147e015b47725d4295d6863761c73",
-    "size_bytes": 11743096
+    "size_bytes": 11743096,
+    "shared_raw_keyframes": true
+  },
+  "finetune_benchmark_summary": {
+    "scope": "BDD100K 2018 라벨 기반 6클래스 연구용 층화 부분집합 (train 5,000 / val 1,000 / test_v2 1,000, GT 12,264박스)",
+    "not_official_benchmark_note": "공식 BDD100K Detection 2020 벤치마크와 동일하지 않으며, 다중 객체 추적(Tracking) 정확도나 Inkling 장면 설명 정확도 개선으로 확대 해석하지 않습니다.",
+    "models": [
+      {
+        "name": "원본 YOLO11n (COCO 기본값)",
+        "model_id": "yolo11n_coco_default",
+        "map50": 0.2937,
+        "map50_95": 0.1689,
+        "precision_04": 0.8721,
+        "recall_04": 0.2931,
+        "f1_04": 0.4388,
+        "tp": 3595,
+        "fp": 527,
+        "fn": 8669
+      },
+      {
+        "name": "파인튜닝 v1 (1,000장)",
+        "model_id": "yolo11n_drive_v1",
+        "map50": 0.3262,
+        "map50_95": 0.1755,
+        "precision_04": 0.8375,
+        "recall_04": 0.4515,
+        "f1_04": 0.5867,
+        "tp": 5537,
+        "fp": 1074,
+        "fn": 6727
+      },
+      {
+        "name": "주행 특화 v2 — 실험 (5,000장)",
+        "model_id": "yolo11n_drive_v2_exp",
+        "map50": 0.4259,
+        "map50_95": 0.2396,
+        "precision_04": 0.8755,
+        "recall_04": 0.4938,
+        "f1_04": 0.6315,
+        "tp": 6056,
+        "fp": 861,
+        "fn": 6208
+      }
+    ],
+    "known_limitations": [
+      "v2는 전체 TP가 크게 늘었지만 conf=0.4 기준 오탐(FP) 절대량도 527건→861건(+334건)으로 증가했습니다.",
+      "일부 클래스(car: 0.9205→0.8926, bicycle: 0.9091→0.7164)에서는 원본 대비 Precision 하락이 나타납니다.",
+      "motorcycle은 Recall 0.2543(FN 129/173), bicycle은 Recall 0.1912(FN 203/251)로 소형 이륜차 미탐지 한계가 남아 있습니다.",
+      "공개 샘플 영상(driving_01.mp4)에는 정답 추적 ID가 없어 추적 통계는 관측치이며, Inkling 시각-좌표 대조 오류(예: kf_00 좌측 빨간 차량)는 프롬프트 개선 후에도 남아 있습니다."
+    ]
   },
   "runs": [
     {
-      "run_id": "20261201_230426_driving_01",
-      "status": "success",
+      "run_id": "demo_default_coco",
+      "display_label": "기본 모델 결과 (YOLO11n COCO)",
+      "short_label": "기본 모델",
+      "experimental": false,
+      "model_id": "yolo11n_coco_default",
+      "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "status": "combined_verified",
       "dry_run": false,
-      "started_at": "2026-12-01T14:04:27.010257+00:00",
-      "finished_at": "2026-12-01T14:05:50.640481+00:00",
+      "started_at": "2026-12-05T10:41:21.009113+00:00",
+      "finished_at": "2026-12-05T11:06:39.747717+00:00",
       "video_name": "driving_01.mp4",
       "video_path": "samples/driving_01.mp4",
-      "total_s": 88.272,
-      "total_keyframes": 5
+      "total_s": null,
+      "yolo_step_s": 12.346,
+      "inkling_step_s": 63.096,
+      "total_keyframes": 5,
+      "total_detections": 3119,
+      "tracker_unique_ids": 122,
+      "inkling_first_ok": 5,
+      "inkling_retry_recovered": 0,
+      "inkling_final_failed": 0,
+      "provenance": {
+        "combined_artifacts": true,
+        "yolo_source_run_id": "20261205_104120_driving_01_8b8f17",
+        "yolo_started_at": "2026-12-05T10:41:21.009113+00:00",
+        "inkling_source_run_id": "stage21_default_5kf",
+        "inkling_regenerated_at": "2026-12-05T11:06:39.747717+00:00",
+        "keyframes_sha256": "147e067d55068e18641232da95e48996275b77177d4d3f58f6709a750f9f755c",
+        "raw_images_shared": true,
+        "inkling_config": {
+          "max_new_tokens": 768,
+          "retry_max_new_tokens": 896,
+          "max_retries": 1,
+          "temperature": 0.2,
+          "retry_temperature": 0.1,
+          "max_model_len": 4096,
+          "gpu_memory_utilization": 0.86,
+          "reasoning_effort": "none"
+        },
+        "timing_note": "YOLO 탐지·추적 결과와 출력 안정화 설정으로 재생성한 Inkling 설명 결과를 정합성 검증 후 결합한 정적 비교 샘플입니다. 전체 파이프라인을 1회 연속 실행한 합산 소요 시간(total_s)은 임의로 산출하지 않고 각 단계의 개별 실측치만 표기합니다."
+      },
+      "data_urls": {
+        "run_detail": "./data/runs/demo_default_coco/run_detail.json",
+        "keyframes": "./data/runs/demo_default_coco/keyframes.json",
+        "tracks": "./data/runs/demo_default_coco/tracks.json"
+      }
+    },
+    {
+      "run_id": "demo_drive_v2_exp",
+      "display_label": "주행 특화 v2 결과 — 실험 (BDD100K 5k)",
+      "short_label": "주행 특화 v2 — 실험",
+      "experimental": true,
+      "model_id": "yolo11n_drive_v2_exp",
+      "weights_sha256": "96e4b3b1d622394d6661c6415b7bafe1b3c06299a52a958567f3b54f8c595e2c",
+      "status": "combined_verified",
+      "dry_run": false,
+      "started_at": "2026-12-05T10:42:38.430604+00:00",
+      "finished_at": "2026-12-05T11:07:39.920633+00:00",
+      "video_name": "driving_01.mp4",
+      "video_path": "samples/driving_01.mp4",
+      "total_s": null,
+      "yolo_step_s": 14.147,
+      "inkling_step_s": 60.977,
+      "total_keyframes": 5,
+      "total_detections": 5464,
+      "tracker_unique_ids": 184,
+      "inkling_first_ok": 5,
+      "inkling_retry_recovered": 0,
+      "inkling_final_failed": 0,
+      "provenance": {
+        "combined_artifacts": true,
+        "yolo_source_run_id": "20261205_104237_driving_01_f41e80",
+        "yolo_started_at": "2026-12-05T10:42:38.430604+00:00",
+        "inkling_source_run_id": "stage21_v2_5kf",
+        "inkling_regenerated_at": "2026-12-05T11:07:39.920633+00:00",
+        "keyframes_sha256": "c4c629d29c5c50e15b8172e46a5e46894c6bf035901d0a55e259861bdf8446e8",
+        "raw_images_shared": true,
+        "inkling_config": {
+          "max_new_tokens": 768,
+          "retry_max_new_tokens": 896,
+          "max_retries": 1,
+          "temperature": 0.2,
+          "retry_temperature": 0.1,
+          "max_model_len": 4096,
+          "gpu_memory_utilization": 0.86,
+          "reasoning_effort": "none"
+        },
+        "timing_note": "YOLO 탐지·추적 결과와 출력 안정화 설정으로 재생성한 Inkling 설명 결과를 정합성 검증 후 결합한 정적 비교 샘플입니다. 전체 파이프라인을 1회 연속 실행한 합산 소요 시간(total_s)은 임의로 산출하지 않고 각 단계의 개별 실측치만 표기합니다."
+      },
+      "data_urls": {
+        "run_detail": "./data/runs/demo_drive_v2_exp/run_detail.json",
+        "keyframes": "./data/runs/demo_drive_v2_exp/keyframes.json",
+        "tracks": "./data/runs/demo_drive_v2_exp/tracks.json"
+      }
     }
   ]
 }

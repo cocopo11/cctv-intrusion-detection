@@ -1,0 +1,146 @@
+{
+  "seed": 42,
+  "canonical_classes": [
+    "person",
+    "bicycle",
+    "car",
+    "motorcycle",
+    "bus",
+    "truck"
+  ],
+  "split_list_sha256": {
+    "train": "41e55eaf7777e34d472dc5f57bf76c024dfd9d0a4cb42643d1e663d100d22b3b",
+    "val": "517e5a8c7b9561d39ebf26cf4e8a03439fbf30930e6fc3f31e78dc39b27a709d",
+    "test": "86cb367f4494f7d250ab674d8d330cabc05d6ff329c6f62ccdb54501dae9f8c8"
+  },
+  "cross_split_checks": {
+    "unique_stems_total": 1500,
+    "unique_prefixes_total": 1500,
+    "unique_sha256_total": 1500,
+    "unique_dhash64_total": 1500,
+    "expected_total": 1500,
+    "zero_cross_split_leakage": true,
+    "replacements_used_for_dedup_or_decode": 0
+  },
+  "splits": {
+    "train": {
+      "image_count": 1000,
+      "label_file_count": 1000,
+      "background_images_zero_target_boxes": 40,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "corrupted_images": 0,
+      "invalid_label_lines": 0,
+      "invalid_class_ids": 0,
+      "out_of_range_boxes": 0,
+      "total_boxes": 12471,
+      "clipped_raw_boxes": 0,
+      "dropped_degenerate_boxes_lt_1px": 3,
+      "resolutions": {
+        "1280x720": 1000
+      },
+      "per_class_boxes": {
+        "person": 1566,
+        "bicycle": 215,
+        "car": 9941,
+        "motorcycle": 136,
+        "bus": 176,
+        "truck": 437
+      },
+      "per_class_images": {
+        "person": 345,
+        "bicycle": 120,
+        "car": 958,
+        "motorcycle": 100,
+        "bus": 135,
+        "truck": 273
+      },
+      "excluded_bdd_categories": {
+        "traffic sign": 3571,
+        "rider": 168,
+        "non_box2d_poly": 9738,
+        "traffic light": 2781,
+        "train": 1
+      }
+    },
+    "val": {
+      "image_count": 250,
+      "label_file_count": 250,
+      "background_images_zero_target_boxes": 10,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "corrupted_images": 0,
+      "invalid_label_lines": 0,
+      "invalid_class_ids": 0,
+      "out_of_range_boxes": 0,
+      "total_boxes": 3173,
+      "clipped_raw_boxes": 0,
+      "dropped_degenerate_boxes_lt_1px": 1,
+      "resolutions": {
+        "1280x720": 250
+      },
+      "per_class_boxes": {
+        "person": 376,
+        "bicycle": 50,
+        "car": 2543,
+        "motorcycle": 41,
+        "bus": 41,
+        "truck": 122
+      },
+      "per_class_images": {
+        "person": 108,
+        "bicycle": 35,
+        "car": 240,
+        "motorcycle": 30,
+        "bus": 35,
+        "truck": 75
+      },
+      "excluded_bdd_categories": {
+        "rider": 39,
+        "traffic light": 741,
+        "traffic sign": 947,
+        "non_box2d_poly": 2389
+      }
+    },
+    "test": {
+      "image_count": 250,
+      "label_file_count": 250,
+      "background_images_zero_target_boxes": 10,
+      "missing_labels": 0,
+      "orphan_labels": 0,
+      "corrupted_images": 0,
+      "invalid_label_lines": 0,
+      "invalid_class_ids": 0,
+      "out_of_range_boxes": 0,
+      "total_boxes": 3071,
+      "clipped_raw_boxes": 0,
+      "dropped_degenerate_boxes_lt_1px": 1,
+      "resolutions": {
+        "1280x720": 250
+      },
+      "per_class_boxes": {
+        "person": 391,
+        "bicycle": 57,
+        "car": 2444,
+        "motorcycle": 43,
+        "bus": 40,
+        "truck": 96
+      },
+      "per_class_images": {
+        "person": 76,
+        "bicycle": 35,
+        "car": 239,
+        "motorcycle": 30,
+        "bus": 35,
+        "truck": 67
+      },
+      "excluded_bdd_categories": {
+        "traffic light": 687,
+        "traffic sign": 873,
+        "non_box2d_poly": 2242,
+        "rider": 48,
+        "train": 1
+      }
+    }
+  }
+}

@@ -192,6 +192,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Python executable for Inkling venv.",
     )
     parser.add_argument("--model", default="yolo11n.pt", help="YOLO weights path.")
+    parser.add_argument("--model-id", default=None, help="Optional registered YOLO model ID.")
+    parser.add_argument("--model-version", default=None, help="Optional registered YOLO model version.")
+    parser.add_argument("--model-label", default=None, help="Optional human-readable YOLO model label.")
+    parser.add_argument(
+        "--expected-weights-sha256",
+        default=None,
+        help="Optional expected SHA-256 of --model weights (fails if missing or mismatched).",
+    )
     parser.add_argument(
         "--classes",
         default=",".join(DEFAULT_CLASSES),
@@ -215,8 +223,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--inkling-max-new-tokens",
         type=int,
-        default=512,
-        help="Inkling max new tokens per frame (default: 512).",
+        default=768,
+        help="Inkling max new tokens per frame on first attempt (default: 768).",
+    )
+    parser.add_argument(
+        "--inkling-max-retries",
+        type=int,
+        default=1,
+        help="Inkling max retries per failed/truncated frame (default: 1).",
+    )
+    parser.add_argument(
+        "--inkling-retry-max-new-tokens",
+        type=int,
+        default=896,
+        help="Inkling max new tokens per frame on retry attempt (default: 896).",
     )
     parser.add_argument(
         "--max-model-len",
@@ -316,6 +336,10 @@ def main(argv: list[str] | None = None) -> int:
         "yolo_python": yolo_python,
         "inkling_python": inkling_python,
         "model": args.model,
+        "model_id": args.model_id,
+        "model_version": args.model_version,
+        "model_label": args.model_label,
+        "weights_sha256": args.expected_weights_sha256,
         "classes": args.classes,
         "conf": args.conf,
         "iou": args.iou,
@@ -324,6 +348,8 @@ def main(argv: list[str] | None = None) -> int:
         "yolo_device": "cpu" if args.dry_run else args.yolo_device,
         "inkling_model": args.inkling_model,
         "inkling_max_new_tokens": args.inkling_max_new_tokens,
+        "inkling_max_retries": args.inkling_max_retries,
+        "inkling_retry_max_new_tokens": args.inkling_retry_max_new_tokens,
         "max_model_len": args.max_model_len,
         "gpu_memory_utilization": args.gpu_memory_utilization,
         "reasoning_effort": args.reasoning_effort,
@@ -412,6 +438,14 @@ def main(argv: list[str] | None = None) -> int:
                 "--device",
                 "cpu" if args.dry_run else str(args.yolo_device),
             ]
+            if args.model_id:
+                yolo_cmd.extend(["--model-id", str(args.model_id)])
+            if args.model_version:
+                yolo_cmd.extend(["--model-version", str(args.model_version)])
+            if args.model_label:
+                yolo_cmd.extend(["--model-label", str(args.model_label)])
+            if args.expected_weights_sha256:
+                yolo_cmd.extend(["--expected-sha256", str(args.expected_weights_sha256)])
             if args.dry_run:
                 yolo_cmd.extend(["--max-frames", "60"])
             log_line(pipeline_log, f"[yolo] START cmd={' '.join(yolo_cmd)}")
@@ -477,6 +511,10 @@ def main(argv: list[str] | None = None) -> int:
                 args.inkling_model,
                 "--max-new-tokens",
                 str(args.inkling_max_new_tokens),
+                "--max-retries",
+                str(args.inkling_max_retries),
+                "--retry-max-new-tokens",
+                str(args.inkling_retry_max_new_tokens),
                 "--max-model-len",
                 str(args.max_model_len),
                 "--gpu-memory-utilization",
@@ -494,25 +532,81 @@ def main(argv: list[str] | None = None) -> int:
             )
             val_errs = []
             desc_path = inkling_out / "descriptions.json"
+            desc_step_doc = None
             if desc_path.exists():
-                val_errs.extend(validate_descriptions(read_json(desc_path)))
+                desc_step_doc = read_json(desc_path)
+                val_errs.extend(validate_descriptions(desc_step_doc))
             else:
                 val_errs.append("Missing inkling/descriptions.json")
-            if rc == 0 and not val_errs:
+
+            desc_summary = desc_step_doc.get("summary") if isinstance(desc_step_doc, dict) else None
+            if isinstance(desc_summary, dict):
+                total_fr = int(desc_summary.get("total_frames", 0))
+                first_ok = int(desc_summary.get("first_attempt_ok_count", 0))
+                retry_ok = int(desc_summary.get("retry_recovered_count", 0))
+                final_ok = int(desc_summary.get("final_ok_count", 0))
+                final_failed = int(desc_summary.get("final_failed_count", 0))
+                skipped_fr = int(desc_summary.get("skipped_count", 0))
+            elif isinstance(desc_step_doc, dict):
+                raw_frs = desc_step_doc.get("frames") or []
+                total_fr = len(raw_frs)
+                skipped_fr = sum(1 for fr in raw_frs if fr.get("status") == "skipped" or fr.get("parse_status") == "skipped")
+                final_ok = sum(
+                    1
+                    for fr in raw_frs
+                    if fr.get("status") == "ok" and fr.get("parse_status") == "ok" and not fr.get("truncated")
+                )
+                first_ok = final_ok
+                retry_ok = 0
+                final_failed = max(0, total_fr - final_ok - skipped_fr)
+            else:
+                total_fr = first_ok = retry_ok = final_ok = final_failed = skipped_fr = 0
+
+            if rc == 0 and not val_errs and final_failed == 0:
                 steps["inkling"] = {
                     "status": "ok",
                     "duration_s": dur,
                     "returncode": rc,
                     "log": "logs/inkling.log",
+                    "first_attempt_ok": first_ok,
+                    "retry_recovered": retry_ok,
+                    "final_failed": 0,
                 }
-                log_line(pipeline_log, f"[inkling] OK in {dur}s")
+                log_line(
+                    pipeline_log,
+                    f"[inkling] OK in {dur}s (first_ok={first_ok}, retry_recovered={retry_ok}, skipped={skipped_fr})",
+                )
+            elif not val_errs and desc_step_doc is not None and final_ok > 0 and final_failed > 0:
+                partial_err = (
+                    f"Inkling 설명 일부 실패 (성공 {final_ok}/{total_fr}, "
+                    f"재시도 복구 {retry_ok}, 최종 실패 {final_failed}/{total_fr})"
+                )
+                steps["inkling"] = {
+                    "status": "partial",
+                    "duration_s": dur,
+                    "returncode": rc,
+                    "log": "logs/inkling.log",
+                    "first_attempt_ok": first_ok,
+                    "retry_recovered": retry_ok,
+                    "final_failed": final_failed,
+                    "error": partial_err,
+                }
+                log_line(
+                    pipeline_log,
+                    f"[inkling] PARTIAL rc={rc} in {dur}s: ok={final_ok}/{total_fr} failed={final_failed}/{total_fr}",
+                )
             else:
-                step_err = err or ("; ".join(val_errs[:5]) if val_errs else f"exit code {rc}")
+                step_err = err or ("; ".join(val_errs[:5]) if val_errs else (
+                    f"Inkling 설명 최종 실패 ({final_failed}/{total_fr})" if final_failed > 0 else f"exit code {rc}"
+                ))
                 steps["inkling"] = {
                     "status": "failed",
                     "duration_s": dur,
                     "returncode": rc,
                     "log": "logs/inkling.log",
+                    "first_attempt_ok": first_ok,
+                    "retry_recovered": retry_ok,
+                    "final_failed": final_failed,
                     "error": step_err,
                 }
                 log_line(pipeline_log, f"[inkling] FAILED rc={rc} in {dur}s: {step_err}")

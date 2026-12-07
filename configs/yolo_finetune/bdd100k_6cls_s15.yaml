@@ -1,0 +1,13 @@
+# BDD100K 6-class driving detection subset (seed=42)
+# Official 100k splits preserved; test split is intentionally excluded from train/val.
+path: ~/datasets/bdd100k_yolo_s15
+train: images/train
+val: images/val
+
+names:
+  0: person
+  1: bicycle
+  2: car
+  3: motorcycle
+  4: bus
+  5: truck

@@ -1,0 +1,13 @@
+# BDD100K 2018 unified release 6-class stratified subset v2 (seed=42)
+# train=5,000 (includes v1 1,000), val=1,000 (includes v1 250).
+# test_v2=1,000 is held out separately and intentionally omitted from this training YAML.
+path: ~/datasets/bdd100k_yolo_v2
+train: images/train
+val: images/val
+names:
+  0: person
+  1: bicycle
+  2: car
+  3: motorcycle
+  4: bus
+  5: truck

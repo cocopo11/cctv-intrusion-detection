@@ -18,6 +18,9 @@ for _p in (str(REPO_ROOT), str(TOOLS_DIR)):
 from export_public_demo import (  # noqa: E402
     DEMO_FORMAT_VERSION,
     FORBIDDEN_EXPORT_RE,
+    MULTI_DEMO_FORMAT_VERSION,
+    default_multi_model_specs,
+    export_multi_model_public_demo,
     export_public_demo,
 )
 
@@ -109,6 +112,92 @@ class PublicDemoExportTests(unittest.TestCase):
                     out_dir=Path(tmp) / "demo",
                     project_root=REPO_ROOT,
                 )
+
+    @unittest.skipUnless(
+        all(
+            Path(s["yolo_run_dir"]).is_dir() and Path(s["inkling_run_dir"]).is_dir()
+            for s in default_multi_model_specs(REPO_ROOT)
+        )
+        and SOURCE_VIDEO.is_file(),
+        "Verified default and v2 real GPU runs are required for multi-model export test.",
+    )
+    def test_multi_model_export_isolation_provenance_and_fault_rejection(self) -> None:
+        specs = default_multi_model_specs(REPO_ROOT)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            out_dir = tmp_root / "demo"
+            res = export_multi_model_public_demo(
+                specs=specs,
+                video_path=SOURCE_VIDEO,
+                out_dir=out_dir,
+                project_root=REPO_ROOT,
+                backup_dir=tmp_root / "backup",
+            )
+            self.assertEqual(res["demo_format_version"], MULTI_DEMO_FORMAT_VERSION)
+            self.assertEqual(res["runs_exported"], ["demo_default_coco", "demo_drive_v2_exp"])
+            self.assertTrue(res["shared_raw_keyframes"])
+            self.assertEqual(res["images_copied"], 15)  # 5 shared raw + 5 default review + 5 v2 review
+
+            manifest = json.loads((out_dir / "data" / "manifest.json").read_text("utf-8"))
+            self.assertEqual(manifest["default_run_id"], "demo_default_coco")
+            self.assertEqual(len(manifest["runs"]), 2)
+            self.assertIn("finetune_benchmark_summary", manifest)
+
+            def_detail = json.loads((out_dir / "data" / "runs" / "demo_default_coco" / "run_detail.json").read_text("utf-8"))
+            v2_detail = json.loads((out_dir / "data" / "runs" / "demo_drive_v2_exp" / "run_detail.json").read_text("utf-8"))
+            def_kfs = json.loads((out_dir / "data" / "runs" / "demo_default_coco" / "keyframes.json").read_text("utf-8"))
+            v2_kfs = json.loads((out_dir / "data" / "runs" / "demo_drive_v2_exp" / "keyframes.json").read_text("utf-8"))
+
+            # Model stats & class IDs strictly isolated
+            self.assertEqual(def_detail["stats_view"]["total_detections"], 3119)
+            self.assertEqual(def_detail["stats_view"]["tracker_unique_ids"], 122)
+            self.assertEqual(def_detail["model_meta"]["yolo"]["classes"]["5"], "bus")
+            self.assertEqual(def_detail["model_meta"]["yolo"]["classes"]["7"], "truck")
+
+            self.assertEqual(v2_detail["stats_view"]["total_detections"], 5464)
+            self.assertEqual(v2_detail["stats_view"]["tracker_unique_ids"], 184)
+            self.assertEqual(v2_detail["model_meta"]["yolo"]["classes"]["4"], "bus")
+            self.assertEqual(v2_detail["model_meta"]["yolo"]["classes"]["5"], "truck")
+
+            # Identical frame_index alignment & shared raw URLs vs isolated review URLs
+            self.assertEqual([k["frame_index"] for k in def_kfs], [60, 180, 300, 420, 540])
+            self.assertEqual([k["frame_index"] for k in v2_kfs], [60, 180, 300, 420, 540])
+            self.assertEqual(def_kfs[2]["detection_count"], 3)
+            self.assertEqual(v2_kfs[2]["detection_count"], 7)
+            for k_def, k_v2 in zip(def_kfs, v2_kfs):
+                self.assertEqual(k_def["raw_url"], k_v2["raw_url"])
+                self.assertNotEqual(k_def["review_url"], k_v2["review_url"])
+                self.assertTrue((out_dir / k_def["raw_image"]).is_file())
+                self.assertTrue((out_dir / k_def["review_image"]).is_file())
+                self.assertTrue((out_dir / k_v2["review_image"]).is_file())
+
+            # Honest combined provenance: no fabricated end-to-end total_s
+            for det in (def_detail, v2_detail):
+                self.assertEqual(det["status"], "combined_verified")
+                self.assertTrue(det["provenance"]["combined_artifacts"])
+                self.assertIsNone(det["summary"]["timing"]["total_s"])
+                self.assertIsNotNone(det["summary"]["timing"]["yolo_step_s"])
+                self.assertIsNotNone(det["summary"]["timing"]["inkling_step_s"])
+
+            # Zero forbidden tokens across all exported JSON files
+            for json_file in (out_dir / "data").rglob("*.json"):
+                raw = json_file.read_text(encoding="utf-8")
+                self.assertEqual(FORBIDDEN_EXPORT_RE.findall(raw), [], f"Forbidden token in {json_file}")
+
+            # Reject synthetic fault-injection run
+            fault_dir = REPO_ROOT / "runs" / "web" / "stage21_eval" / "runs" / "stage21_injected_fault_demo"
+            if fault_dir.is_dir():
+                bad_specs = [
+                    specs[0],
+                    {**specs[1], "inkling_run_dir": fault_dir},
+                ]
+                with self.assertRaises(ValueError):
+                    export_multi_model_public_demo(
+                        specs=bad_specs,
+                        video_path=SOURCE_VIDEO,
+                        out_dir=tmp_root / "demo_bad",
+                        project_root=REPO_ROOT,
+                    )
 
 
 if __name__ == "__main__":

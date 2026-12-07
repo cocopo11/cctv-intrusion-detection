@@ -453,6 +453,30 @@ class RunRepository:
                         run_id, kf_doc.get("keyframes") or []
                     )
 
+            det_doc_summary = None
+            if has_detections:
+                det_doc_summary, _ = self._try_load_json(
+                    det_path, warnings, f"{run_id}/detections.json"
+                )
+            yolo_model = self._extract_yolo_model_summary(summary, run_config, det_doc_summary)
+
+            inkling_health = None
+            if has_descriptions:
+                desc_doc_summary, _ = self._try_load_json(
+                    desc_path, warnings, f"{run_id}/inkling/descriptions.json"
+                )
+                if isinstance(desc_doc_summary, dict):
+                    ink_agg = self._summarize_inkling_doc(desc_doc_summary)
+                    inkling_health = {
+                        "frame_count": ink_agg["frame_count"],
+                        "first_attempt_ok_count": ink_agg["first_attempt_ok_count"],
+                        "retry_recovered_count": ink_agg["retry_recovered_count"],
+                        "final_ok_count": ink_agg["final_ok_count"],
+                        "final_failed_count": ink_agg["final_failed_count"],
+                        "skipped_count": ink_agg["skipped_count"],
+                        "has_degraded": ink_agg["has_degraded_inkling"],
+                    }
+
             entries.append(
                 {
                     "run_id": run_id,
@@ -463,6 +487,8 @@ class RunRepository:
                     "video_name": video_name,
                     "video_path": video_path,
                     "total_s": total_s,
+                    "yolo_model": yolo_model,
+                    "inkling_health": inkling_health,
                     "has_detections": has_detections,
                     "has_keyframes": has_keyframes,
                     "has_descriptions": has_descriptions,
@@ -476,6 +502,158 @@ class RunRepository:
             reverse=True,
         )
         return entries, warnings
+
+    @staticmethod
+    def _classify_inkling_frame(fr: dict[str, Any]) -> dict[str, Any]:
+        """Normalize Stage 21 and legacy Inkling frame records without mutating artifacts."""
+        res = fr.get("resolution")
+        if res is None:
+            if fr.get("status") == "skipped" or fr.get("parse_status") == "skipped":
+                res = "skipped"
+            elif fr.get("status") == "ok" and fr.get("parse_status") == "ok" and not fr.get("truncated"):
+                res = "first_attempt_ok"
+            else:
+                res = "failed_no_retry"
+
+        raw_attempts = fr.get("attempts")
+        if isinstance(raw_attempts, list) and raw_attempts:
+            attempts = raw_attempts
+            attempt_count = len(raw_attempts)
+        elif res == "skipped":
+            attempts = []
+            attempt_count = 0
+        else:
+            attempt_count = int(fr.get("attempt_count")) if isinstance(fr.get("attempt_count"), int) else 1
+            attempts = [
+                {
+                    "attempt": 1,
+                    "sampling": {},
+                    "prompt_tokens": fr.get("prompt_tokens"),
+                    "generated_tokens": fr.get("generated_tokens"),
+                    "finish_reason": fr.get("finish_reason"),
+                    "truncated": bool(fr.get("truncated")),
+                    "parse_status": fr.get("parse_status"),
+                    "parse_error": fr.get("parse_error"),
+                    "failure_reason": fr.get("error") or fr.get("parse_error"),
+                    "raw_output": fr.get("raw_output"),
+                    "inference_s": fr.get("inference_s"),
+                    "accepted": res == "first_attempt_ok",
+                }
+            ]
+
+        retry_used = bool(fr.get("retry_used")) if "retry_used" in fr else attempt_count > 1
+        initial_failure_reason = fr.get("initial_failure_reason")
+        if initial_failure_reason is None and res not in ("first_attempt_ok", "skipped"):
+            initial_failure_reason = fr.get("error") or fr.get("parse_error")
+
+        initial_truncated = bool(attempts[0].get("truncated")) if attempts else bool(fr.get("truncated"))
+        total_p_tok = fr.get("total_prompt_tokens")
+        if not isinstance(total_p_tok, int):
+            total_p_tok = fr.get("prompt_tokens") if isinstance(fr.get("prompt_tokens"), int) else 0
+        total_g_tok = fr.get("total_generated_tokens")
+        if not isinstance(total_g_tok, int):
+            total_g_tok = fr.get("generated_tokens") if isinstance(fr.get("generated_tokens"), int) else 0
+
+        return {
+            "resolution": res,
+            "attempt_count": attempt_count,
+            "retry_used": retry_used,
+            "initial_failure_reason": initial_failure_reason,
+            "initial_truncated": initial_truncated,
+            "total_prompt_tokens": total_p_tok,
+            "total_generated_tokens": total_g_tok,
+            "attempts": attempts,
+            "detection_input": fr.get("detection_input"),
+        }
+
+    @classmethod
+    def _summarize_inkling_doc(cls, descriptions: dict[str, Any]) -> dict[str, Any]:
+        """Compute consistent Inkling quality and retry stats for both Stage 21 and legacy runs."""
+        desc_frames = descriptions.get("frames") or []
+        first_ok = 0
+        retry_triggered = 0
+        retry_recovered = 0
+        final_ok = 0
+        final_failed = 0
+        skipped = 0
+        initial_truncated = 0
+
+        for fr in desc_frames:
+            norm = cls._classify_inkling_frame(fr)
+            res = norm["resolution"]
+            if norm["initial_truncated"]:
+                initial_truncated += 1
+            if res == "skipped":
+                skipped += 1
+            elif res == "first_attempt_ok":
+                first_ok += 1
+                final_ok += 1
+            elif res == "retry_recovered":
+                retry_triggered += 1
+                retry_recovered += 1
+                final_ok += 1
+            elif res == "failed_after_retry":
+                retry_triggered += 1
+                final_failed += 1
+            else:
+                final_failed += 1
+
+        error_count = sum(1 for fr in desc_frames if fr.get("status") == "error")
+        truncated_count = sum(1 for fr in desc_frames if fr.get("truncated") is True)
+        parse_failed_count = sum(1 for fr in desc_frames if fr.get("parse_status") == "failed")
+        return {
+            "model": descriptions.get("model"),
+            "retry_policy": descriptions.get("retry_policy"),
+            "summary": descriptions.get("summary"),
+            "model_load_count": descriptions.get("model_load_count"),
+            "model_load_s": descriptions.get("model_load_s"),
+            "total_inference_s": descriptions.get("total_inference_s"),
+            "gpu": descriptions.get("gpu"),
+            "frame_count": len(desc_frames),
+            "first_attempt_ok_count": first_ok,
+            "retry_triggered_count": retry_triggered,
+            "retry_recovered_count": retry_recovered,
+            "final_ok_count": final_ok,
+            "final_failed_count": final_failed,
+            "truncated_count": truncated_count,
+            "initial_truncated_count": initial_truncated,
+            "parse_failed_count": parse_failed_count,
+            "error_count": error_count,
+            "skipped_count": skipped,
+            "has_degraded_inkling": final_failed > 0 or error_count > 0,
+        }
+
+    @staticmethod
+    def _extract_yolo_model_summary(
+        summary: dict[str, Any] | None,
+        run_config: dict[str, Any] | None,
+        detections: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Extract YOLO model metadata strictly from a run's own artifacts (never fabricates hashes)."""
+        det_model = detections.get("model") if isinstance(detections, dict) and isinstance(detections.get("model"), dict) else {}
+        cfg = (
+            run_config
+            if isinstance(run_config, dict)
+            else (summary.get("config") if isinstance(summary, dict) and isinstance(summary.get("config"), dict) else {})
+        )
+        model_id = det_model.get("model_id") or cfg.get("model_id")
+        model_version = det_model.get("model_version") or cfg.get("model_version")
+        model_label = det_model.get("model_label") or cfg.get("model_label")
+        weights = det_model.get("weights") or cfg.get("model")
+        weights_sha256 = det_model.get("weights_sha256") or cfg.get("weights_sha256")
+        experimental = bool(model_id and "exp" in str(model_id).lower())
+        legacy = model_id is None
+        if not model_label:
+            model_label = f"기본 모델 ({Path(str(weights)).name})" if weights else "기록 없음 (이전 실행)"
+        return {
+            "model_id": model_id,
+            "model_version": model_version,
+            "model_label": model_label,
+            "weights": weights,
+            "weights_sha256": weights_sha256,
+            "experimental": experimental,
+            "legacy": legacy,
+        }
 
     def _check_validation_ok(
         self,
@@ -564,32 +742,16 @@ class RunRepository:
             ),
         }
 
-        inkling_meta = None
-        if isinstance(descriptions, dict):
-            desc_frames = descriptions.get("frames") or []
-            inkling_meta = {
-                "model": descriptions.get("model"),
-                "model_load_count": descriptions.get("model_load_count"),
-                "model_load_s": descriptions.get("model_load_s"),
-                "total_inference_s": descriptions.get("total_inference_s"),
-                "gpu": descriptions.get("gpu"),
-                "truncated_count": sum(
-                    1 for fr in desc_frames if fr.get("truncated") is True
-                ),
-                "parse_failed_count": sum(
-                    1 for fr in desc_frames if fr.get("parse_status") == "failed"
-                ),
-                "error_count": sum(
-                    1 for fr in desc_frames if fr.get("status") == "error"
-                ),
-                "skipped_count": sum(
-                    1 for fr in desc_frames if fr.get("status") == "skipped"
-                ),
-                "frame_count": len(desc_frames),
-            }
+        inkling_meta = (
+            self._summarize_inkling_doc(descriptions)
+            if isinstance(descriptions, dict)
+            else None
+        )
 
+        yolo_model_summary = self._extract_yolo_model_summary(summary, run_config, detections)
         model_meta = {
             "yolo": detections.get("model") if isinstance(detections, dict) else None,
+            "yolo_summary": yolo_model_summary,
             "inkling": inkling_meta,
         }
 
@@ -693,6 +855,7 @@ class RunRepository:
             desc = desc_by_pair.get(pair)
             if desc is not None:
                 matched_pairs.add(pair)
+                norm = self._classify_inkling_frame(desc)
                 inkling_entry = {
                     "status": desc.get("status"),
                     "observation": desc.get("observation"),
@@ -707,6 +870,14 @@ class RunRepository:
                     "raw_output": desc.get("raw_output"),
                     "prompt": desc.get("prompt"),
                     "error": desc.get("error"),
+                    "resolution": norm["resolution"],
+                    "attempt_count": norm["attempt_count"],
+                    "retry_used": norm["retry_used"],
+                    "initial_failure_reason": norm["initial_failure_reason"],
+                    "total_prompt_tokens": norm["total_prompt_tokens"],
+                    "total_generated_tokens": norm["total_generated_tokens"],
+                    "attempts": norm["attempts"],
+                    "detection_input": norm["detection_input"],
                 }
             else:
                 inkling_entry = None

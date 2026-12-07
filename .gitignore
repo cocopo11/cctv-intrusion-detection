@@ -28,8 +28,9 @@ venv/
 *.webm
 samples/*.json
 
-# Runtime outputs, job DBs, logs, and process locks
-runs/
+# Runtime outputs, datasets, job DBs, logs, and process locks
+/datasets/
+/runs/
 snapshots/
 alerts.json
 zone.json
