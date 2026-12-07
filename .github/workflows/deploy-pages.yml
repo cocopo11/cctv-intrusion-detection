@@ -31,10 +31,15 @@ jobs:
           test -f demo/demo.js
           test -f demo/demo.css
           test -f demo/data/manifest.json
-          test -f demo/data/run_detail.json
-          test -f demo/data/keyframes.json
-          test -f demo/data/tracks.json
+          for run_id in demo_default_coco demo_drive_v2_exp; do
+            test -f "demo/data/runs/${run_id}/run_detail.json"
+            test -f "demo/data/runs/${run_id}/keyframes.json"
+            test -f "demo/data/runs/${run_id}/tracks.json"
+          done
           test -f demo/media/driving_01.mp4
+          test -f demo/media/keyframes/raw/kf_00_f000060.jpg
+          test -f demo/media/keyframes/demo_default_coco/review/kf_00_f000060.jpg
+          test -f demo/media/keyframes/demo_drive_v2_exp/review/kf_00_f000060.jpg
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
