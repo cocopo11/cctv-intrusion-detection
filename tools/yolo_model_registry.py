@@ -41,8 +41,8 @@ CLASS_NAME_ALIASES: dict[str, str] = {
 
 DEFAULT_MODEL_ID = "yolo11n_coco_default"
 V2_DRIVE_MODEL_ID = "yolo11n_drive_v2_exp"
+V3_DRIVE_MODEL_ID = "yolo11n_drive_v3_exp"
 
-# SHA-256 digests pinned to the v2 final evaluation report (docs/yolo_finetune_v2_final_eval.md).
 MODEL_REGISTRY: dict[str, dict[str, Any]] = {
     DEFAULT_MODEL_ID: {
         "model_id": DEFAULT_MODEL_ID,
@@ -85,6 +85,27 @@ MODEL_REGISTRY: dict[str, dict[str, Any]] = {
             "truck": 5,
         },
         "description": "BDD100K 2018 6클래스 5,000장 파인튜닝 실험 모델 (Epoch 49 best.pt)",
+    },
+    V3_DRIVE_MODEL_ID: {
+        "model_id": V3_DRIVE_MODEL_ID,
+        "label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+        "short_label": "주행 특화 v3 — 실험",
+        "version": "yolo11n-bdd100k-2018-v3-ep39",
+        "experimental": True,
+        "is_default": False,
+        "weights_relpath": "runs/yolo_finetune/train_v3_50ep_seed42/weights/best.pt",
+        "expected_sha256": "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229",
+        "class_schema": "bdd100k_6cls",
+        "supported_classes": list(CANONICAL_DRIVE_CLASSES),
+        "class_id_map": {
+            "person": 0,
+            "bicycle": 1,
+            "car": 2,
+            "motorcycle": 3,
+            "bus": 4,
+            "truck": 5,
+        },
+        "description": "BDD100K 2018 6클래스 20,000장 파인튜닝 실험 모델 (Epoch 39 best.pt)",
     },
 }
 

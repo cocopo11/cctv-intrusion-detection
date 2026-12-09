@@ -49,8 +49,6 @@
     },
     jobs: [],
     models: [],
-    defaultModelId: "yolo11n_coco_default",
-    selectedModelId: "yolo11n_coco_default",
     jobsPollTimer: null,
     isPollingJobs: false,
     isSubmittingUpload: false,
@@ -361,16 +359,10 @@
     const hintEl = $("job-model-hint");
     const selectEl = $("job-model-select");
     if (!hintEl || !selectEl) return;
-    const mid = selectEl.value || state.defaultModelId;
-    state.selectedModelId = mid;
-    try {
-      window.localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, mid);
-    } catch (_) {
-      // Ignore storage restrictions
-    }
-    const found = state.models.find((m) => m.model_id === mid);
+    const found = state.models.find((m) => m.model_id === selectEl.value);
+    $("upload-submit-btn").disabled = state.isSubmittingUpload || !found?.available;
     if (!found) {
-      hintEl.textContent = "선택된 모델 정보를 확인할 수 없습니다.";
+      hintEl.textContent = "사용할 모델을 직접 선택하세요.";
       return;
     }
     const shaShort = found.expected_sha256 ? found.expected_sha256.slice(0, 12) : "-";
@@ -387,51 +379,44 @@
   async function loadModels() {
     const selectEl = $("job-model-select");
     if (!selectEl) return;
-    if (IS_MOCK) {
-      state.models = [
-        {
-          model_id: "yolo11n_coco_default",
-          label: "기본 모델 (YOLO11n COCO)",
-          short_label: "기본 모델",
-          version: "yolo11n-coco-v1",
-          experimental: false,
-          is_default: true,
-          expected_sha256: "0ebbc80d4a76",
-          description: "사전학습 COCO 80클래스 기본 모델",
-          available: true,
-        },
-      ];
-      updateSelectedModelHint();
-      return;
-    }
     try {
-      const data = await apiGet("/api/models", null);
-      const models = data && Array.isArray(data.models) ? data.models : [];
-      state.models = models;
-      if (data && data.default_model_id) {
-        state.defaultModelId = data.default_model_id;
-      }
-      if (models.length > 0) {
-        let savedModelId = null;
+      let choice;
+      if (IS_MOCK) {
+        choice = "yolo11n_coco_default";
+        state.models = [{
+          model_id: choice, label: "기본 모델 (YOLO11n COCO)", short_label: "기본 모델",
+          version: "yolo11n-coco-v1", expected_sha256: "0ebbc80d4a76", available: true,
+        }];
+      } else {
+        const data = await apiGet("/api/models", null);
+        state.models = data.models;
+        choice = data.default_model_id;
         try {
-          savedModelId = window.localStorage.getItem(SELECTED_MODEL_STORAGE_KEY);
+          choice = window.localStorage.getItem(SELECTED_MODEL_STORAGE_KEY) ?? choice;
         } catch (_) {
-          savedModelId = null;
+          // Storage may be disabled.
         }
-        const prev = savedModelId || selectEl.value;
-        selectEl.innerHTML = models
-          .map((m) => {
-            const unavail = m.available ? "" : ` [사용 불가: ${m.unavailable_reason || "오류"}]`;
-            return `<option value="${escapeHtml(m.model_id)}">${escapeHtml(m.label)}${escapeHtml(unavail)}</option>`;
-          })
-          .join("");
-        const hasPrev = models.some((m) => m.model_id === prev);
-        selectEl.value = hasPrev ? prev : state.defaultModelId;
       }
+
+      selectEl.replaceChildren();
+      for (const model of state.models) {
+        const reason = model.available ? "" : ` [사용 불가: ${model.unavailable_reason || "오류"}]`;
+        selectEl.add(new Option(model.label + reason, model.model_id));
+      }
+      if (!state.models.some((m) => m.model_id === choice)) {
+        const prompt = state.models.length ? "선택한 모델이 목록에 없습니다. 다시 선택하세요." : "등록된 모델 없음";
+        selectEl.add(new Option(prompt, ""), 0);
+        choice = "";
+      }
+      selectEl.value = choice;
+      selectEl.disabled = !state.models.length;
       updateSelectedModelHint();
     } catch (err) {
-      const hintEl = $("job-model-hint");
-      if (hintEl) hintEl.textContent = `모델 목록 조회 오류: ${err.message}`;
+      state.models = [];
+      selectEl.replaceChildren(new Option("모델 목록 조회 실패", ""));
+      selectEl.disabled = true;
+      updateSelectedModelHint();
+      $("job-model-hint").textContent = `모델 목록 조회 오류: ${err.message}`;
     }
   }
 
@@ -449,8 +434,11 @@
           ? '<span class="badge badge-dryrun">dry-run</span>'
           : "";
         const ym = run.yolo_model || null;
-        const modelBadge = ym && ym.model_label
-          ? `<span class="badge ${ym.experimental ? "badge-amber" : "badge-slate"}">${escapeHtml(ym.experimental ? "주행 특화 v2 — 실험" : (ym.legacy ? "기본(이전)" : "기본 모델"))}</span>`
+        const registered = ym && state.models.find((m) => m.model_id === ym.model_id);
+        const label = ym && (ym.short_label || ym.model_short_label || registered?.short_label ||
+          (ym.legacy ? "기본(이전)" : ym.model_label || ym.model_id));
+        const modelBadge = label
+          ? `<span class="badge ${ym.experimental ? "badge-amber" : "badge-slate"}">${escapeHtml(label)}</span>`
           : "";
         const ih = run.inkling_health || null;
         let inkHealthBadge = "";
@@ -576,7 +564,7 @@
       ["모델", fmtVal(ySum.model_label || yoloMeta.model_label || cfg.model_label || yoloMeta.weights || cfg.model)],
       ["model_id / 버전", `${fmtVal(ySum.model_id || yoloMeta.model_id || cfg.model_id)} / ${fmtVal(ySum.model_version || yoloMeta.model_version || cfg.model_version)}`],
       ["weights", fmtVal(yoloMeta.weights || cfg.model)],
-      ["SHA-256", shaVal ? `${String(shaVal).slice(0, 16)}...` : "미기록 (이전 실행)"],
+      ["SHA-256", shaVal || "미기록 (이전 실행)"],
       ["classes", yoloClasses || "-"],
       ["conf / iou", `${fmtVal(yoloMeta.conf ?? cfg.conf)} / ${fmtVal(yoloMeta.iou ?? cfg.iou)}`],
       ["imgsz / tracker", `${fmtVal(yoloMeta.imgsz ?? cfg.imgsz)} / ${fmtVal(yoloMeta.tracker || "bytetrack.yaml")}`],
@@ -1674,6 +1662,13 @@
     const modelSelectEl = $("job-model-select");
     if (modelSelectEl) {
       modelSelectEl.addEventListener("change", () => {
+        if (!IS_MOCK && modelSelectEl.value) {
+          try {
+            window.localStorage.setItem(SELECTED_MODEL_STORAGE_KEY, modelSelectEl.value);
+          } catch (_) {
+            // Storage may be disabled.
+          }
+        }
         updateSelectedModelHint();
       });
     }
@@ -1724,14 +1719,14 @@
       return;
     }
 
-    const modelId = ($("job-model-select") && $("job-model-select").value) || state.defaultModelId;
+    const modelId = $("job-model-select").value;
     const selectedModel = state.models.find((m) => m.model_id === modelId);
-    if (selectedModel && !selectedModel.available) {
+    if (!selectedModel?.available) {
       setUploadUiState(
         "error",
         "대기",
         0,
-        `선택한 모델을 사용할 수 없습니다: ${selectedModel.unavailable_message || selectedModel.unavailable_reason}`
+        `선택한 모델을 사용할 수 없습니다: ${selectedModel?.unavailable_message || selectedModel?.unavailable_reason || "등록된 모델을 선택하세요."}`
       );
       return;
     }
@@ -1823,7 +1818,7 @@
       setUploadUiState("error", "실패", 0, `요청 실패: ${err.message}`);
     } finally {
       state.isSubmittingUpload = false;
-      $("upload-submit-btn").disabled = false;
+      updateSelectedModelHint();
     }
   }
 

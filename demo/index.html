@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>주행영상 분석·검수 공개 데모 (기본 모델 vs 주행 특화 v2)</title>
+  <title>주행영상 분석·검수 공개 데모 (기본 모델 · 주행 특화 v2 · v3)</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./demo.css">
 </head>
@@ -11,7 +11,7 @@
   <header class="app-header">
     <div class="header-title-group">
       <h1>주행영상 분석·검수 공개 데모</h1>
-      <p class="header-subtitle">사전 분석된 공개 샘플 비교 · 기본 모델(YOLO11n COCO) vs 주행 특화 v2(BDD100K 5k) + Inkling 2 Mini</p>
+      <p class="header-subtitle">사전 분석된 공개 샘플 비교 · YOLO11n COCO · 주행 특화 v2 · v3 + Inkling 2 Mini</p>
     </div>
     <div class="header-badges">
       <span id="demo-mode-badge" class="badge badge-demo">사전 분석 샘플 비교 (정적 데모)</span>
@@ -25,7 +25,7 @@
       <strong>사전 분석된 실제 GPU 결과 비교 체험 (정적 웹 데모)</strong>
       <p>
         이 페이지는 로컬 RTX 5090 환경에서 공개 주행영상 샘플(<code>commaai/comma2k19</code>, MIT)을 사전 분석한
-        <strong>기본 모델(YOLO11n COCO)</strong>과 <strong>주행 특화 v2 — 실험(BDD100K 5k)</strong> 결과를 정적 데이터로 전환·비교하는 화면입니다.
+        <strong>기본 모델(YOLO11n COCO)</strong>과 <strong>주행 특화 v2 · v3 실험 모델</strong> 결과를 정적 데이터로 전환·비교하는 화면입니다.
         새 MP4 영상 업로드와 실시간 GPU 실행은 제공하지 않으며 로컬 서비스(<code>./scripts/run_mvp.sh</code>)에서만 동작합니다.
         검수 상태와 메모는 서버로 전송되지 않고 <strong>이 브라우저(localStorage)에 모델·결과별로 분리 저장</strong>됩니다.
       </p>
@@ -231,7 +231,7 @@
           </div>
 
           <div class="inkling-caution-banner" id="inkling-caution-banner">
-            <strong>주의:</strong> AI가 원본 이미지와 텍스트 bbox 좌표를 대조해 생성한 참고 의견입니다. JSON 파싱 성공 여부와 설명 내용의 실제 정확도는 별개이며, 이미 탐지된 객체를 누락 의심으로 언급하는 대조 오류가 발생할 수 있으므로 반드시 원본·검수 이미지와 직접 대조해 사람이 확인하세요.
+            <strong>주의:</strong> AI가 원본 이미지와 텍스트 bbox 좌표를 대조해 생성한 참고 의견입니다. JSON 파싱 성공 여부와 설명 내용의 실제 정확도는 별개이며, 60번 프레임에서 세 모델 모두 왼쪽 빨간 승용차를 탐지했지만 Inkling은 미탐을 의심했습니다. 아래 설명 원문을 이미지와 탐지 좌표에 대조해 확인하세요.
           </div>
 
           <div id="inkling-content">
@@ -329,7 +329,7 @@
   </div>
 
   <footer class="demo-footer">
-    <span>YOLO11n (기본 · 주행 특화 v2 실험) + Inkling-2-Mini 사전 분석 비교 데모 · 데이터 정합성 검증 ≠ 탐지·추적·설명 정확도 100%</span>
+    <span>YOLO11n (기본 · 주행 특화 v2 · v3 실험) + Inkling-2-Mini 사전 분석 비교 데모 · 데이터 정합성 검증 ≠ 탐지·추적·설명 정확도 100%</span>
     <span>샘플 출처: commaai/comma2k19 (MIT)</span>
   </footer>
 

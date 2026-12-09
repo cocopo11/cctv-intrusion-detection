@@ -19,8 +19,10 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -92,8 +94,53 @@ def inspect_detect_head(model_obj: Any) -> dict[str, Any]:
     }
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Run full YOLO11n driving fine-tuning on RTX 5090.")
+V3_RUN = Path("runs/yolo_finetune/train_v3_50ep_seed42")
+METADATA = {"config", "expected_environment", "expected_weights_sha256"}
+FIXED_SETTINGS = {"task": "detect", "mode": "train", "split": "val", "resume": False, "exist_ok": False, "cfg": None}
+EXTRA_SETTINGS = set("""
+    source vid_stride stream_buffer visualize augment agnostic_nms classes retina_masks embed
+    show save_frames save_txt save_conf save_crop show_labels show_conf show_boxes line_width
+    format optimize dynamic simplify opset workspace tracker quantize dnn
+    time patience save save_period cache pretrained cls_remap verbose deterministic single_cls rect
+    amp fraction profile freeze multi_scale compile channels_last overlap_mask mask_ratio dropout
+    val save_json conf iou max_det plots nms tile tile_overlap distill_model dis box cls cls_pw dfl
+    pose kobj rle angle dlog dgrad dlam nbs hsv_h hsv_s hsv_v degrees translate scale shear
+    perspective flipud fliplr bgr mosaic mixup cutmix copy_paste copy_paste_mode auto_augment erasing
+""".split())
+
+
+@contextmanager
+def resolved_yaml(source: Path):
+    """Expand a top-level home-relative dataset root for the lifetime of training."""
+    lines = source.read_text(encoding="utf-8").splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if line.startswith("path:"):
+            root = line.partition(":")[2].split(" #", 1)[0].strip().strip("\"'")
+            if root.startswith("~/"):
+                lines[i] = "path: " + json.dumps(str(Path(root).expanduser())) + "\n"
+                with tempfile.TemporaryDirectory() as tmp:
+                    resolved = Path(tmp) / source.name
+                    resolved.write_text("".join(lines), encoding="utf-8")
+                    yield resolved
+                return
+    yield source
+
+
+def attach_update_counter(trainer, steps):
+    def after_step(optimizer, args, kwargs):
+        # Fused AdamW receives found_inf even when GradScaler skips the update.
+        if not getattr(optimizer, "found_inf", 0):
+            epoch = trainer.epoch + 1
+            steps[epoch] += 1
+
+    trainer.optimizer.register_step_post_hook(after_step)
+
+
+def parse_args(argv=None):
+    config_parser = argparse.ArgumentParser(add_help=False)
+    config_parser.add_argument("--config", type=Path)
+    config_path = config_parser.parse_known_args(argv)[0].config
+    parser = argparse.ArgumentParser(parents=[config_parser], description="Run full YOLO11n driving fine-tuning on RTX 5090.")
     parser.add_argument(
         "--data",
         type=Path,
@@ -118,7 +165,43 @@ def main() -> int:
     parser.add_argument("--warmup-bias-lr", type=float, default=None)
     parser.add_argument("--cos-lr", action="store_true")
     parser.add_argument("--close-mosaic", type=int, default=None)
-    args = parser.parse_args()
+    if config_path:
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        supported = EXTRA_SETTINGS | FIXED_SETTINGS.keys() | {a.dest for a in parser._actions} | METADATA
+        if not isinstance(config, dict) or set(config) - (supported - {"config", "help"}):
+            parser.error("Unsupported JSON config keys")
+        for key, value in FIXED_SETTINGS.items():
+            if key in config and config[key] != value:
+                parser.error(f"Configured {key} must equal {value!r}")
+        for key in ("expected_environment", "expected_weights_sha256", "project", "name", "data", "weights"):
+            if key not in config:
+                parser.error(f"Missing config key {key}")
+        for key in ("data", "weights", "project"):
+            config[key] = REPO_ROOT / Path(config[key]).expanduser()
+        parser.set_defaults(**config)
+    return parser.parse_args(argv)
+
+
+def select_run(args):
+    project = args.project.resolve()
+    run_dir = project / args.name
+    if args.config:
+        if project != REPO_ROOT / V3_RUN.parent or args.name != V3_RUN.name:
+            raise ValueError(f"Configured run must use {V3_RUN}")
+        if run_dir.exists() or run_dir.is_symlink():
+            raise FileExistsError(run_dir)
+    elif run_dir.exists():
+        run_dir = project / f"{args.name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    return run_dir
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
+    run_dir = select_run(args)
+    project_dir, run_name = run_dir.parent, run_dir.name
 
     weights_path = args.weights.resolve()
     data_yaml = args.data.resolve()
@@ -135,19 +218,17 @@ def main() -> int:
 
     base_weights_sha_before = sha256_file(weights_path)
 
-    # Non-destructive run directory selection
-    project_dir = args.project.resolve()
-    project_dir.mkdir(parents=True, exist_ok=True)
-    run_name = args.name
-    run_dir = project_dir / run_name
-    if run_dir.exists():
-        run_name = f"{args.name}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        run_dir = project_dir / run_name
+    if args.config and base_weights_sha_before != args.expected_weights_sha256:
+        raise ValueError("Pretrained weights SHA-256 mismatch")
 
     import torch
     import ultralytics
     from ultralytics import YOLO
     from ultralytics.utils import YAML
+
+    versions = {"python": sys.version.split()[0], "torch": str(torch.__version__), "ultralytics": ultralytics.__version__}
+    if args.config and versions != args.expected_environment:
+        raise ValueError(f"Environment mismatch: {versions}")
 
     peak_mib_holder = [baseline_mib or 0.0]
     stop_poll = threading.Event()
@@ -162,6 +243,8 @@ def main() -> int:
     poll_th = threading.Thread(target=poll_vram, daemon=True)
     poll_th.start()
 
+    steps: dict[int, int] = {}
+    dataset_counts = {}
     resolved_optimizer: dict[str, Any] = {}
     t_train0 = time.monotonic()
 
@@ -176,6 +259,8 @@ def main() -> int:
         model = YOLO(str(weights_path))
 
         def on_train_start(trainer: Any) -> None:
+            attach_update_counter(trainer, steps)
+            dataset_counts.update(train=len(trainer.train_loader.dataset), val=len(trainer.test_loader.dataset))
             opt = getattr(trainer, "optimizer", None)
             if opt is not None:
                 groups = []
@@ -211,43 +296,21 @@ def main() -> int:
 
         model.add_callback("on_train_start", on_train_start)
 
-        train_kwargs: dict[str, Any] = {
-            "data": str(data_yaml),
-            "epochs": args.epochs,
-            "imgsz": args.imgsz,
-            "batch": args.batch,
-            "workers": args.workers,
-            "device": args.device,
-            "seed": args.seed,
-            "deterministic": True,
-            "optimizer": args.optimizer,
-            "cos_lr": args.cos_lr,
-            "project": str(project_dir),
-            "name": run_name,
-            "exist_ok": False,
-            "val": True,
-            "save": True,
-            "plots": True,
-            "verbose": True,
-        }
-        if args.lr0 is not None:
-            train_kwargs["lr0"] = args.lr0
-        if args.lrf is not None:
-            train_kwargs["lrf"] = args.lrf
-        if args.momentum is not None:
-            train_kwargs["momentum"] = args.momentum
-        if args.weight_decay is not None:
-            train_kwargs["weight_decay"] = args.weight_decay
-        if args.warmup_epochs is not None:
-            train_kwargs["warmup_epochs"] = args.warmup_epochs
-        if args.warmup_momentum is not None:
-            train_kwargs["warmup_momentum"] = args.warmup_momentum
-        if args.warmup_bias_lr is not None:
-            train_kwargs["warmup_bias_lr"] = args.warmup_bias_lr
-        if args.close_mosaic is not None:
-            train_kwargs["close_mosaic"] = args.close_mosaic
+        def start_epoch(trainer):
+            steps.setdefault(trainer.epoch + 1, 0)
 
-        model.train(**train_kwargs)
+        model.add_callback("on_train_epoch_start", start_epoch)
+        train_kwargs = {"deterministic": True, "val": True, "save": True, "plots": True, "verbose": True}
+        runner_keys = METADATA | {"weights", "data", "project", "name", "exist_ok"}
+        train_kwargs.update({
+            key: value for key, value in vars(args).items()
+            if key not in runner_keys and (value is not None or key in EXTRA_SETTINGS or key in FIXED_SETTINGS)
+        })
+        if args.config:
+            run_dir.mkdir(parents=True, exist_ok=False)
+            train_kwargs["save_dir"] = str(run_dir)
+        with resolved_yaml(data_yaml) as dataset:
+            model.train(data=str(dataset), project=str(project_dir), name=run_name, exist_ok=False, **train_kwargs)
         train_elapsed_s = round(time.monotonic() - t_train0, 3)
 
         torch_alloc = (
@@ -285,7 +348,7 @@ def main() -> int:
 
     # Load full resolved args.yaml written by Ultralytics
     args_yaml_path = run_dir / "args.yaml"
-    applied_args = YAML.load(args_yaml_path) if args_yaml_path.is_file() else {}
+    applied_args = YAML.load(args_yaml_path)
 
     # Parse results.csv for per-epoch losses and validation metrics
     epoch_rows: list[dict[str, Any]] = []
@@ -321,10 +384,9 @@ def main() -> int:
 
     report = {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "dataset_subset_note": (
-            "BDD100K 2018 unified label release (bdd100k_labels.zip) 6-class stratified subset "
-            "(train=1,000 / val=250; test=250 held out and untouched)."
-        ),
+        "dataset_counts": dataset_counts,
+        "optimizer_steps_per_epoch": steps,
+        "total_optimizer_updates": sum(steps.values()),
         "run_dir": run_dir.as_posix(),
         "data_yaml": data_yaml.as_posix(),
         "base_weights": {
@@ -340,7 +402,7 @@ def main() -> int:
             "workers": args.workers,
             "device": str(args.device),
             "seed": args.seed,
-            "deterministic": True,
+            "deterministic": train_kwargs["deterministic"],
         },
         "resolved_optimizer": resolved_optimizer,
         "applied_args_yaml": applied_args,

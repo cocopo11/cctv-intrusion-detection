@@ -1,0 +1,862 @@
+[
+  {
+    "index": 0,
+    "frame_index": 60,
+    "time_s": 3.0,
+    "raw_image": "media/keyframes/raw/kf_00_f000060.jpg",
+    "review_image": "media/keyframes/demo_drive_v3_exp/review/kf_00_f000060.jpg",
+    "raw_url": "./media/keyframes/raw/kf_00_f000060.jpg",
+    "review_url": "./media/keyframes/demo_drive_v3_exp/review/kf_00_f000060.jpg",
+    "detection_count": 11,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.9371,
+        "bbox_xyxy": [
+          746.8,
+          331.9,
+          1034.4,
+          520.9
+        ],
+        "track_id": 1
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.801,
+        "bbox_xyxy": [
+          561.9,
+          386.3,
+          608.8,
+          424.9
+        ],
+        "track_id": 4
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.883,
+        "bbox_xyxy": [
+          288.4,
+          378.4,
+          378.1,
+          445.3
+        ],
+        "track_id": 6
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8486,
+        "bbox_xyxy": [
+          653.0,
+          385.7,
+          707.9,
+          428.3
+        ],
+        "track_id": 8
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7449,
+        "bbox_xyxy": [
+          444.7,
+          384.5,
+          487.1,
+          415.9
+        ],
+        "track_id": 50
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6784,
+        "bbox_xyxy": [
+          547.8,
+          388.8,
+          569.3,
+          407.7
+        ],
+        "track_id": 51
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6197,
+        "bbox_xyxy": [
+          616.4,
+          390.1,
+          639.6,
+          409.0
+        ],
+        "track_id": 52
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8698,
+        "bbox_xyxy": [
+          1019.2,
+          379.7,
+          1164.0,
+          517.2
+        ],
+        "track_id": 57
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6341,
+        "bbox_xyxy": [
+          19.8,
+          411.0,
+          59.0,
+          431.5
+        ],
+        "track_id": 72
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5924,
+        "bbox_xyxy": [
+          380.5,
+          391.2,
+          403.7,
+          410.5
+        ],
+        "track_id": 77
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4424,
+        "bbox_xyxy": [
+          1018.4,
+          352.5,
+          1118.6,
+          391.0
+        ],
+        "track_id": 13
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "흐린 날씨의 다차로 교차로 전방을 바라본 차량 내부 시점이다. 우측 차선에 흰색 SUV(#1)와 검은색 차량(#3)이 주행 중이고, 중앙·좌측 차선에는 붉은색 차량과 여러 대의 차량이 앞서 있다. 신호등은 일부 녹색, 일부 적색으로 보이며 도로 중앙선과 차선 표시가 뚜렷하다.",
+      "review_notes": "흰색 SUV(#1)와 우측 검은색 차량(#3)은 위치가 겹치지 않고 분리되어 탐지된 것으로 보인다. 중앙 차선의 작은 차량들(#2, #4~#10)은 거리상 작아 경계가 불확실하나 좌표가 서로 겹치지 않아 중복으로 보기 어렵다. 좌측 도로변의 작은 차량(#8)과 우측 상단 차량(#11)은 작은 크기로 인해 신뢰도가 낮아 재확인이 필요하다. 붉은색 차량은 좌측 차선에 위치하나 목록에 대응하는 bbox가 없어 미탐지 의심이다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1767,
+      "generated_tokens": 358,
+      "inference_s": 2.3514,
+      "raw_output": "{\"observation\":\"흐린 날씨의 다차로 교차로 전방을 바라본 차량 내부 시점이다. 우측 차선에 흰색 SUV(#1)와 검은색 차량(#3)이 주행 중이고, 중앙·좌측 차선에는 붉은색 차량과 여러 대의 차량이 앞서 있다. 신호등은 일부 녹색, 일부 적색으로 보이며 도로 중앙선과 차선 표시가 뚜렷하다.\",\"review_notes\":\"흰색 SUV(#1)와 우측 검은색 차량(#3)은 위치가 겹치지 않고 분리되어 탐지된 것으로 보인다. 중앙 차선의 작은 차량들(#2, #4~#10)은 거리상 작아 경계가 불확실하나 좌표가 서로 겹치지 않아 중복으로 보기 어렵다. 좌측 도로변의 작은 차량(#8)과 우측 상단 차량(#11)은 작은 크기로 인해 신뢰도가 낮아 재확인이 필요하다. 붉은색 차량은 좌측 차선에 위치하나 목록에 대응하는 bbox가 없어 미탐지 의심이다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 60, 시각: 3.0초\n- YOLO 탐지 건수: 총 11건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9371, bbox_xyxy=[746.8, 331.9, 1034.4, 520.9], track_id=1\n- #2: class=car, confidence=0.8830, bbox_xyxy=[288.4, 378.4, 378.1, 445.3], track_id=6\n- #3: class=car, confidence=0.8698, bbox_xyxy=[1019.2, 379.7, 1164.0, 517.2], track_id=57\n- #4: class=car, confidence=0.8486, bbox_xyxy=[653.0, 385.7, 707.9, 428.3], track_id=8\n- #5: class=car, confidence=0.8010, bbox_xyxy=[561.9, 386.3, 608.8, 424.9], track_id=4\n- #6: class=car, confidence=0.7449, bbox_xyxy=[444.7, 384.5, 487.1, 415.9], track_id=50\n- #7: class=car, confidence=0.6784, bbox_xyxy=[547.8, 388.8, 569.3, 407.7], track_id=51\n- #8: class=car, confidence=0.6341, bbox_xyxy=[19.8, 411.0, 59.0, 431.5], track_id=72\n- #9: class=car, confidence=0.6197, bbox_xyxy=[616.4, 390.1, 639.6, 409.0], track_id=52\n- #10: class=car, confidence=0.5924, bbox_xyxy=[380.5, 391.2, 403.7, 410.5], track_id=77\n- #11: class=car, confidence=0.4424, bbox_xyxy=[1018.4, 352.5, 1118.6, 391.0], track_id=13\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+      "error": null,
+      "resolution": "first_attempt_ok",
+      "attempt_count": 1,
+      "retry_used": false,
+      "initial_failure_reason": null,
+      "total_prompt_tokens": 1767,
+      "total_generated_tokens": 358,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 60, 시각: 3.0초\n- YOLO 탐지 건수: 총 11건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9371, bbox_xyxy=[746.8, 331.9, 1034.4, 520.9], track_id=1\n- #2: class=car, confidence=0.8830, bbox_xyxy=[288.4, 378.4, 378.1, 445.3], track_id=6\n- #3: class=car, confidence=0.8698, bbox_xyxy=[1019.2, 379.7, 1164.0, 517.2], track_id=57\n- #4: class=car, confidence=0.8486, bbox_xyxy=[653.0, 385.7, 707.9, 428.3], track_id=8\n- #5: class=car, confidence=0.8010, bbox_xyxy=[561.9, 386.3, 608.8, 424.9], track_id=4\n- #6: class=car, confidence=0.7449, bbox_xyxy=[444.7, 384.5, 487.1, 415.9], track_id=50\n- #7: class=car, confidence=0.6784, bbox_xyxy=[547.8, 388.8, 569.3, 407.7], track_id=51\n- #8: class=car, confidence=0.6341, bbox_xyxy=[19.8, 411.0, 59.0, 431.5], track_id=72\n- #9: class=car, confidence=0.6197, bbox_xyxy=[616.4, 390.1, 639.6, 409.0], track_id=52\n- #10: class=car, confidence=0.5924, bbox_xyxy=[380.5, 391.2, 403.7, 410.5], track_id=77\n- #11: class=car, confidence=0.4424, bbox_xyxy=[1018.4, 352.5, 1118.6, 391.0], track_id=13\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+          "sampling": {
+            "max_new_tokens": 768,
+            "temperature": 0.2,
+            "reasoning_effort": "none"
+          },
+          "raw_output": "{\"observation\":\"흐린 날씨의 다차로 교차로 전방을 바라본 차량 내부 시점이다. 우측 차선에 흰색 SUV(#1)와 검은색 차량(#3)이 주행 중이고, 중앙·좌측 차선에는 붉은색 차량과 여러 대의 차량이 앞서 있다. 신호등은 일부 녹색, 일부 적색으로 보이며 도로 중앙선과 차선 표시가 뚜렷하다.\",\"review_notes\":\"흰색 SUV(#1)와 우측 검은색 차량(#3)은 위치가 겹치지 않고 분리되어 탐지된 것으로 보인다. 중앙 차선의 작은 차량들(#2, #4~#10)은 거리상 작아 경계가 불확실하나 좌표가 서로 겹치지 않아 중복으로 보기 어렵다. 좌측 도로변의 작은 차량(#8)과 우측 상단 차량(#11)은 작은 크기로 인해 신뢰도가 낮아 재확인이 필요하다. 붉은색 차량은 좌측 차선에 위치하나 목록에 대응하는 bbox가 없어 미탐지 의심이다.\"}<|end_message|>",
+          "observation": "흐린 날씨의 다차로 교차로 전방을 바라본 차량 내부 시점이다. 우측 차선에 흰색 SUV(#1)와 검은색 차량(#3)이 주행 중이고, 중앙·좌측 차선에는 붉은색 차량과 여러 대의 차량이 앞서 있다. 신호등은 일부 녹색, 일부 적색으로 보이며 도로 중앙선과 차선 표시가 뚜렷하다.",
+          "review_notes": "흰색 SUV(#1)와 우측 검은색 차량(#3)은 위치가 겹치지 않고 분리되어 탐지된 것으로 보인다. 중앙 차선의 작은 차량들(#2, #4~#10)은 거리상 작아 경계가 불확실하나 좌표가 서로 겹치지 않아 중복으로 보기 어렵다. 좌측 도로변의 작은 차량(#8)과 우측 상단 차량(#11)은 작은 크기로 인해 신뢰도가 낮아 재확인이 필요하다. 붉은색 차량은 좌측 차선에 위치하나 목록에 대응하는 bbox가 없어 미탐지 의심이다.",
+          "parse_status": "ok",
+          "parse_error": null,
+          "finish_reason": "stop",
+          "truncated": false,
+          "prompt_tokens": 1767,
+          "generated_tokens": 358,
+          "inference_s": 2.3514,
+          "failure_reason": null,
+          "runtime_error": null,
+          "accepted": true
+        }
+      ],
+      "detection_input": {
+        "total_count": 11,
+        "passed_count": 11,
+        "omitted_count": 0,
+        "truncated_for_budget": false,
+        "selection_rule": "all_detections_confidence_desc"
+      }
+    }
+  },
+  {
+    "index": 1,
+    "frame_index": 180,
+    "time_s": 9.0,
+    "raw_image": "media/keyframes/raw/kf_01_f000180.jpg",
+    "review_image": "media/keyframes/demo_drive_v3_exp/review/kf_01_f000180.jpg",
+    "raw_url": "./media/keyframes/raw/kf_01_f000180.jpg",
+    "review_url": "./media/keyframes/demo_drive_v3_exp/review/kf_01_f000180.jpg",
+    "detection_count": 17,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8068,
+        "bbox_xyxy": [
+          635.4,
+          370.3,
+          680.4,
+          407.9
+        ],
+        "track_id": 4
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8854,
+        "bbox_xyxy": [
+          731.4,
+          368.0,
+          861.5,
+          457.5
+        ],
+        "track_id": 8
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.638,
+        "bbox_xyxy": [
+          565.7,
+          370.6,
+          586.6,
+          387.6
+        ],
+        "track_id": 51
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6908,
+        "bbox_xyxy": [
+          593.7,
+          370.5,
+          617.5,
+          391.8
+        ],
+        "track_id": 169
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7291,
+        "bbox_xyxy": [
+          0.0,
+          373.4,
+          79.0,
+          431.5
+        ],
+        "track_id": 154
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7204,
+        "bbox_xyxy": [
+          161.3,
+          383.1,
+          213.3,
+          413.2
+        ],
+        "track_id": 166
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6982,
+        "bbox_xyxy": [
+          84.3,
+          385.1,
+          146.8,
+          421.5
+        ],
+        "track_id": 173
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7148,
+        "bbox_xyxy": [
+          255.1,
+          381.7,
+          290.8,
+          404.2
+        ],
+        "track_id": 158
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5992,
+        "bbox_xyxy": [
+          214.4,
+          381.9,
+          255.1,
+          408.1
+        ],
+        "track_id": 155
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.9232,
+        "bbox_xyxy": [
+          980.3,
+          380.7,
+          1153.4,
+          485.7
+        ],
+        "track_id": 187
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.5758,
+        "bbox_xyxy": [
+          723.2,
+          365.7,
+          765.1,
+          405.2
+        ],
+        "track_id": 175
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8573,
+        "bbox_xyxy": [
+          887.3,
+          375.9,
+          968.8,
+          446.3
+        ],
+        "track_id": 197
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4821,
+        "bbox_xyxy": [
+          686.7,
+          371.1,
+          706.4,
+          395.2
+        ],
+        "track_id": 198
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4682,
+        "bbox_xyxy": [
+          435.7,
+          376.0,
+          454.6,
+          390.3
+        ],
+        "track_id": 208
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4224,
+        "bbox_xyxy": [
+          704.4,
+          370.2,
+          727.9,
+          400.2
+        ],
+        "track_id": 202
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4234,
+        "bbox_xyxy": [
+          408.3,
+          376.7,
+          433.1,
+          391.5
+        ],
+        "track_id": 210
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.474,
+        "bbox_xyxy": [
+          296.6,
+          382.3,
+          323.3,
+          400.1
+        ],
+        "track_id": 195
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "안개가 낀 낮은 조도의 도로에서 차량이 전방을 주행 중이며, 오른쪽 차선에는 흰색·빨간색·검은색 차량이 연속 주차/정차해 있고 왼쪽 도로변에도 차량들이 늘어서 있습니다. 전방 차선에는 소형 차량들이 희미하게 보이며 속도 제한 40 표지판이 왼쪽에 설치되어 있습니다.",
+      "review_notes": "오른쪽 정차 차량군(#1~#3)과 전방 차량(#4, #9, #10)은 위치가 대체로 일치하나 안개로 경계가 흐려 일부 작은 전방/도로변 차량은 낮은 신뢰도로 잡힌 것으로 보입니다. 왼쪽 도로변 차량(#5~#8, #11, #14)과 전방 원거리 차량(#15, #16)은 작고 흐려 중복·누락 가능성이 있으나 명확한 미탐지 객체는 확인되지 않습니다. 오른쪽 정차 차량 사이 간격과 전방 차량 거리는 안전 여유가 부족해 보이며, 안개 속 작은 차량 재검수가 필요합니다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 2045,
+      "generated_tokens": 363,
+      "inference_s": 2.3443,
+      "raw_output": "{\"observation\": \"안개가 낀 낮은 조도의 도로에서 차량이 전방을 주행 중이며, 오른쪽 차선에는 흰색·빨간색·검은색 차량이 연속 주차/정차해 있고 왼쪽 도로변에도 차량들이 늘어서 있습니다. 전방 차선에는 소형 차량들이 희미하게 보이며 속도 제한 40 표지판이 왼쪽에 설치되어 있습니다.\", \"review_notes\": \"오른쪽 정차 차량군(#1~#3)과 전방 차량(#4, #9, #10)은 위치가 대체로 일치하나 안개로 경계가 흐려 일부 작은 전방/도로변 차량은 낮은 신뢰도로 잡힌 것으로 보입니다. 왼쪽 도로변 차량(#5~#8, #11, #14)과 전방 원거리 차량(#15, #16)은 작고 흐려 중복·누락 가능성이 있으나 명확한 미탐지 객체는 확인되지 않습니다. 오른쪽 정차 차량 사이 간격과 전방 차량 거리는 안전 여유가 부족해 보이며, 안개 속 작은 차량 재검수가 필요합니다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 180, 시각: 9.0초\n- YOLO 탐지 건수: 총 17건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9232, bbox_xyxy=[980.3, 380.7, 1153.4, 485.7], track_id=187\n- #2: class=car, confidence=0.8854, bbox_xyxy=[731.4, 368.0, 861.5, 457.5], track_id=8\n- #3: class=car, confidence=0.8573, bbox_xyxy=[887.3, 375.9, 968.8, 446.3], track_id=197\n- #4: class=car, confidence=0.8068, bbox_xyxy=[635.4, 370.3, 680.4, 407.9], track_id=4\n- #5: class=car, confidence=0.7291, bbox_xyxy=[0.0, 373.4, 79.0, 431.5], track_id=154\n- #6: class=car, confidence=0.7204, bbox_xyxy=[161.3, 383.1, 213.3, 413.2], track_id=166\n- #7: class=car, confidence=0.7148, bbox_xyxy=[255.1, 381.7, 290.8, 404.2], track_id=158\n- #8: class=car, confidence=0.6982, bbox_xyxy=[84.3, 385.1, 146.8, 421.5], track_id=173\n- #9: class=car, confidence=0.6908, bbox_xyxy=[593.7, 370.5, 617.5, 391.8], track_id=169\n- #10: class=car, confidence=0.6380, bbox_xyxy=[565.7, 370.6, 586.6, 387.6], track_id=51\n- #11: class=car, confidence=0.5992, bbox_xyxy=[214.4, 381.9, 255.1, 408.1], track_id=155\n- #12: class=car, confidence=0.5758, bbox_xyxy=[723.2, 365.7, 765.1, 405.2], track_id=175\n- #13: class=car, confidence=0.4821, bbox_xyxy=[686.7, 371.1, 706.4, 395.2], track_id=198\n- #14: class=car, confidence=0.4740, bbox_xyxy=[296.6, 382.3, 323.3, 400.1], track_id=195\n- #15: class=car, confidence=0.4682, bbox_xyxy=[435.7, 376.0, 454.6, 390.3], track_id=208\n- #16: class=car, confidence=0.4234, bbox_xyxy=[408.3, 376.7, 433.1, 391.5], track_id=210\n- #17: class=car, confidence=0.4224, bbox_xyxy=[704.4, 370.2, 727.9, 400.2], track_id=202\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+      "error": null,
+      "resolution": "first_attempt_ok",
+      "attempt_count": 1,
+      "retry_used": false,
+      "initial_failure_reason": null,
+      "total_prompt_tokens": 2045,
+      "total_generated_tokens": 363,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 180, 시각: 9.0초\n- YOLO 탐지 건수: 총 17건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9232, bbox_xyxy=[980.3, 380.7, 1153.4, 485.7], track_id=187\n- #2: class=car, confidence=0.8854, bbox_xyxy=[731.4, 368.0, 861.5, 457.5], track_id=8\n- #3: class=car, confidence=0.8573, bbox_xyxy=[887.3, 375.9, 968.8, 446.3], track_id=197\n- #4: class=car, confidence=0.8068, bbox_xyxy=[635.4, 370.3, 680.4, 407.9], track_id=4\n- #5: class=car, confidence=0.7291, bbox_xyxy=[0.0, 373.4, 79.0, 431.5], track_id=154\n- #6: class=car, confidence=0.7204, bbox_xyxy=[161.3, 383.1, 213.3, 413.2], track_id=166\n- #7: class=car, confidence=0.7148, bbox_xyxy=[255.1, 381.7, 290.8, 404.2], track_id=158\n- #8: class=car, confidence=0.6982, bbox_xyxy=[84.3, 385.1, 146.8, 421.5], track_id=173\n- #9: class=car, confidence=0.6908, bbox_xyxy=[593.7, 370.5, 617.5, 391.8], track_id=169\n- #10: class=car, confidence=0.6380, bbox_xyxy=[565.7, 370.6, 586.6, 387.6], track_id=51\n- #11: class=car, confidence=0.5992, bbox_xyxy=[214.4, 381.9, 255.1, 408.1], track_id=155\n- #12: class=car, confidence=0.5758, bbox_xyxy=[723.2, 365.7, 765.1, 405.2], track_id=175\n- #13: class=car, confidence=0.4821, bbox_xyxy=[686.7, 371.1, 706.4, 395.2], track_id=198\n- #14: class=car, confidence=0.4740, bbox_xyxy=[296.6, 382.3, 323.3, 400.1], track_id=195\n- #15: class=car, confidence=0.4682, bbox_xyxy=[435.7, 376.0, 454.6, 390.3], track_id=208\n- #16: class=car, confidence=0.4234, bbox_xyxy=[408.3, 376.7, 433.1, 391.5], track_id=210\n- #17: class=car, confidence=0.4224, bbox_xyxy=[704.4, 370.2, 727.9, 400.2], track_id=202\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+          "sampling": {
+            "max_new_tokens": 768,
+            "temperature": 0.2,
+            "reasoning_effort": "none"
+          },
+          "raw_output": "{\"observation\": \"안개가 낀 낮은 조도의 도로에서 차량이 전방을 주행 중이며, 오른쪽 차선에는 흰색·빨간색·검은색 차량이 연속 주차/정차해 있고 왼쪽 도로변에도 차량들이 늘어서 있습니다. 전방 차선에는 소형 차량들이 희미하게 보이며 속도 제한 40 표지판이 왼쪽에 설치되어 있습니다.\", \"review_notes\": \"오른쪽 정차 차량군(#1~#3)과 전방 차량(#4, #9, #10)은 위치가 대체로 일치하나 안개로 경계가 흐려 일부 작은 전방/도로변 차량은 낮은 신뢰도로 잡힌 것으로 보입니다. 왼쪽 도로변 차량(#5~#8, #11, #14)과 전방 원거리 차량(#15, #16)은 작고 흐려 중복·누락 가능성이 있으나 명확한 미탐지 객체는 확인되지 않습니다. 오른쪽 정차 차량 사이 간격과 전방 차량 거리는 안전 여유가 부족해 보이며, 안개 속 작은 차량 재검수가 필요합니다.\"}<|end_message|>",
+          "observation": "안개가 낀 낮은 조도의 도로에서 차량이 전방을 주행 중이며, 오른쪽 차선에는 흰색·빨간색·검은색 차량이 연속 주차/정차해 있고 왼쪽 도로변에도 차량들이 늘어서 있습니다. 전방 차선에는 소형 차량들이 희미하게 보이며 속도 제한 40 표지판이 왼쪽에 설치되어 있습니다.",
+          "review_notes": "오른쪽 정차 차량군(#1~#3)과 전방 차량(#4, #9, #10)은 위치가 대체로 일치하나 안개로 경계가 흐려 일부 작은 전방/도로변 차량은 낮은 신뢰도로 잡힌 것으로 보입니다. 왼쪽 도로변 차량(#5~#8, #11, #14)과 전방 원거리 차량(#15, #16)은 작고 흐려 중복·누락 가능성이 있으나 명확한 미탐지 객체는 확인되지 않습니다. 오른쪽 정차 차량 사이 간격과 전방 차량 거리는 안전 여유가 부족해 보이며, 안개 속 작은 차량 재검수가 필요합니다.",
+          "parse_status": "ok",
+          "parse_error": null,
+          "finish_reason": "stop",
+          "truncated": false,
+          "prompt_tokens": 2045,
+          "generated_tokens": 363,
+          "inference_s": 2.3443,
+          "failure_reason": null,
+          "runtime_error": null,
+          "accepted": true
+        }
+      ],
+      "detection_input": {
+        "total_count": 17,
+        "passed_count": 17,
+        "omitted_count": 0,
+        "truncated_for_budget": false,
+        "selection_rule": "all_detections_confidence_desc"
+      }
+    }
+  },
+  {
+    "index": 2,
+    "frame_index": 300,
+    "time_s": 15.0,
+    "raw_image": "media/keyframes/raw/kf_02_f000300.jpg",
+    "review_image": "media/keyframes/demo_drive_v3_exp/review/kf_02_f000300.jpg",
+    "raw_url": "./media/keyframes/raw/kf_02_f000300.jpg",
+    "review_url": "./media/keyframes/demo_drive_v3_exp/review/kf_02_f000300.jpg",
+    "detection_count": 7,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6832,
+        "bbox_xyxy": [
+          551.7,
+          377.3,
+          576.1,
+          396.3
+        ],
+        "track_id": 51
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6442,
+        "bbox_xyxy": [
+          101.3,
+          379.6,
+          160.4,
+          419.7
+        ],
+        "track_id": 364
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.4614,
+        "bbox_xyxy": [
+          13.0,
+          385.8,
+          79.1,
+          430.7
+        ],
+        "track_id": 362
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7414,
+        "bbox_xyxy": [
+          638.8,
+          372.7,
+          669.0,
+          398.3
+        ],
+        "track_id": 247
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8814,
+        "bbox_xyxy": [
+          681.9,
+          370.3,
+          773.2,
+          436.8
+        ],
+        "track_id": 4
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.8965,
+        "bbox_xyxy": [
+          960.3,
+          377.4,
+          1164.0,
+          502.3
+        ],
+        "track_id": 344
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7368,
+        "bbox_xyxy": [
+          581.4,
+          374.8,
+          614.1,
+          401.8
+        ],
+        "track_id": 169
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "흐리고 안개 낀 도로를 차량이 주행하는 전방 시점이다. 우측 차선에는 흰색 차량(#2)이 앞서 있고 오른쪽 가장자리에는 검은 차량(#1)이 보이며, 중앙 도로 원거리에는 여러 차량(#3~#5)이 낮은 신뢰도로 배치되어 있다. 좌측 도로변에는 주차/대기 차량(#6, #7)이 보이고 보행자는 뚜렷하지 않다.",
+      "review_notes": "#1~#5는 도로 중앙/우측 차선의 차량으로 위치가 대체로 일치하나, 원거리 #3~#5는 작고 흐려 신뢰도가 낮아 경계 확인이 필요하다. #6, #7은 좌측 도로변 차량으로 대응되나 #7은 신뢰도가 낮고 일부가 흐려 오탐/누락 여부를 재검토할 필요가 있다. 좌측 주차 차량 외 추가 차량은 뚜렷하지 않으나 안개로 인해 미탐지 의심이 남는다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1575,
+      "generated_tokens": 326,
+      "inference_s": 2.0834,
+      "raw_output": "{\"observation\": \"흐리고 안개 낀 도로를 차량이 주행하는 전방 시점이다. 우측 차선에는 흰색 차량(#2)이 앞서 있고 오른쪽 가장자리에는 검은 차량(#1)이 보이며, 중앙 도로 원거리에는 여러 차량(#3~#5)이 낮은 신뢰도로 배치되어 있다. 좌측 도로변에는 주차/대기 차량(#6, #7)이 보이고 보행자는 뚜렷하지 않다.\", \"review_notes\": \"#1~#5는 도로 중앙/우측 차선의 차량으로 위치가 대체로 일치하나, 원거리 #3~#5는 작고 흐려 신뢰도가 낮아 경계 확인이 필요하다. #6, #7은 좌측 도로변 차량으로 대응되나 #7은 신뢰도가 낮고 일부가 흐려 오탐/누락 여부를 재검토할 필요가 있다. 좌측 주차 차량 외 추가 차량은 뚜렷하지 않으나 안개로 인해 미탐지 의심이 남는다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 300, 시각: 15.0초\n- YOLO 탐지 건수: 총 7건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.8965, bbox_xyxy=[960.3, 377.4, 1164.0, 502.3], track_id=344\n- #2: class=car, confidence=0.8814, bbox_xyxy=[681.9, 370.3, 773.2, 436.8], track_id=4\n- #3: class=car, confidence=0.7414, bbox_xyxy=[638.8, 372.7, 669.0, 398.3], track_id=247\n- #4: class=car, confidence=0.7368, bbox_xyxy=[581.4, 374.8, 614.1, 401.8], track_id=169\n- #5: class=car, confidence=0.6832, bbox_xyxy=[551.7, 377.3, 576.1, 396.3], track_id=51\n- #6: class=car, confidence=0.6442, bbox_xyxy=[101.3, 379.6, 160.4, 419.7], track_id=364\n- #7: class=car, confidence=0.4614, bbox_xyxy=[13.0, 385.8, 79.1, 430.7], track_id=362\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+      "error": null,
+      "resolution": "first_attempt_ok",
+      "attempt_count": 1,
+      "retry_used": false,
+      "initial_failure_reason": null,
+      "total_prompt_tokens": 1575,
+      "total_generated_tokens": 326,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 300, 시각: 15.0초\n- YOLO 탐지 건수: 총 7건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.8965, bbox_xyxy=[960.3, 377.4, 1164.0, 502.3], track_id=344\n- #2: class=car, confidence=0.8814, bbox_xyxy=[681.9, 370.3, 773.2, 436.8], track_id=4\n- #3: class=car, confidence=0.7414, bbox_xyxy=[638.8, 372.7, 669.0, 398.3], track_id=247\n- #4: class=car, confidence=0.7368, bbox_xyxy=[581.4, 374.8, 614.1, 401.8], track_id=169\n- #5: class=car, confidence=0.6832, bbox_xyxy=[551.7, 377.3, 576.1, 396.3], track_id=51\n- #6: class=car, confidence=0.6442, bbox_xyxy=[101.3, 379.6, 160.4, 419.7], track_id=364\n- #7: class=car, confidence=0.4614, bbox_xyxy=[13.0, 385.8, 79.1, 430.7], track_id=362\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+          "sampling": {
+            "max_new_tokens": 768,
+            "temperature": 0.2,
+            "reasoning_effort": "none"
+          },
+          "raw_output": "{\"observation\": \"흐리고 안개 낀 도로를 차량이 주행하는 전방 시점이다. 우측 차선에는 흰색 차량(#2)이 앞서 있고 오른쪽 가장자리에는 검은 차량(#1)이 보이며, 중앙 도로 원거리에는 여러 차량(#3~#5)이 낮은 신뢰도로 배치되어 있다. 좌측 도로변에는 주차/대기 차량(#6, #7)이 보이고 보행자는 뚜렷하지 않다.\", \"review_notes\": \"#1~#5는 도로 중앙/우측 차선의 차량으로 위치가 대체로 일치하나, 원거리 #3~#5는 작고 흐려 신뢰도가 낮아 경계 확인이 필요하다. #6, #7은 좌측 도로변 차량으로 대응되나 #7은 신뢰도가 낮고 일부가 흐려 오탐/누락 여부를 재검토할 필요가 있다. 좌측 주차 차량 외 추가 차량은 뚜렷하지 않으나 안개로 인해 미탐지 의심이 남는다.\"}<|end_message|>",
+          "observation": "흐리고 안개 낀 도로를 차량이 주행하는 전방 시점이다. 우측 차선에는 흰색 차량(#2)이 앞서 있고 오른쪽 가장자리에는 검은 차량(#1)이 보이며, 중앙 도로 원거리에는 여러 차량(#3~#5)이 낮은 신뢰도로 배치되어 있다. 좌측 도로변에는 주차/대기 차량(#6, #7)이 보이고 보행자는 뚜렷하지 않다.",
+          "review_notes": "#1~#5는 도로 중앙/우측 차선의 차량으로 위치가 대체로 일치하나, 원거리 #3~#5는 작고 흐려 신뢰도가 낮아 경계 확인이 필요하다. #6, #7은 좌측 도로변 차량으로 대응되나 #7은 신뢰도가 낮고 일부가 흐려 오탐/누락 여부를 재검토할 필요가 있다. 좌측 주차 차량 외 추가 차량은 뚜렷하지 않으나 안개로 인해 미탐지 의심이 남는다.",
+          "parse_status": "ok",
+          "parse_error": null,
+          "finish_reason": "stop",
+          "truncated": false,
+          "prompt_tokens": 1575,
+          "generated_tokens": 326,
+          "inference_s": 2.0834,
+          "failure_reason": null,
+          "runtime_error": null,
+          "accepted": true
+        }
+      ],
+      "detection_input": {
+        "total_count": 7,
+        "passed_count": 7,
+        "omitted_count": 0,
+        "truncated_for_budget": false,
+        "selection_rule": "all_detections_confidence_desc"
+      }
+    }
+  },
+  {
+    "index": 3,
+    "frame_index": 420,
+    "time_s": 21.0,
+    "raw_image": "media/keyframes/raw/kf_03_f000420.jpg",
+    "review_image": "media/keyframes/demo_drive_v3_exp/review/kf_03_f000420.jpg",
+    "raw_url": "./media/keyframes/raw/kf_03_f000420.jpg",
+    "review_url": "./media/keyframes/demo_drive_v3_exp/review/kf_03_f000420.jpg",
+    "detection_count": 4,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7527,
+        "bbox_xyxy": [
+          577.6,
+          365.9,
+          616.4,
+          398.3
+        ],
+        "track_id": 169
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7436,
+        "bbox_xyxy": [
+          641.1,
+          358.2,
+          670.8,
+          382.2
+        ],
+        "track_id": 247
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6718,
+        "bbox_xyxy": [
+          545.3,
+          349.7,
+          569.5,
+          370.4
+        ],
+        "track_id": 51
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.9292,
+        "bbox_xyxy": [
+          829.9,
+          364.0,
+          1163.9,
+          537.6
+        ],
+        "track_id": 4
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "흐린 날씨의 직선 도로를 차량이 주행 중이며 전방 차선에 여러 대의 차량이 정체되어 있다. 오른쪽 차선에는 은색 세단이 가까이 주행 중이고, 전방 중앙 차선에는 검은색 차량과 흰색 차량 등이 보인다. 양쪽은 나무와 가로수가 늘어서 있고 보행자는 확인되지 않는다.",
+      "review_notes": "#1은 오른쪽 은색 세단으로 위치와 크기가 타당하다. #2~#4는 전방 차선의 작은 차량들로 서로 인접해 있으나 각각 분리된 차량으로 보이며 중복으로 단정하기는 어렵다. 전방 도로 중앙 원근선 부근의 더 작은 차량들은 해상도상 확인이 제한적이며, 보행자·신호등·차선 표지 이상은 없다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1434,
+      "generated_tokens": 285,
+      "inference_s": 1.8409,
+      "raw_output": "{\"observation\": \"흐린 날씨의 직선 도로를 차량이 주행 중이며 전방 차선에 여러 대의 차량이 정체되어 있다. 오른쪽 차선에는 은색 세단이 가까이 주행 중이고, 전방 중앙 차선에는 검은색 차량과 흰색 차량 등이 보인다. 양쪽은 나무와 가로수가 늘어서 있고 보행자는 확인되지 않는다.\", \"review_notes\": \"#1은 오른쪽 은색 세단으로 위치와 크기가 타당하다. #2~#4는 전방 차선의 작은 차량들로 서로 인접해 있으나 각각 분리된 차량으로 보이며 중복으로 단정하기는 어렵다. 전방 도로 중앙 원근선 부근의 더 작은 차량들은 해상도상 확인이 제한적이며, 보행자·신호등·차선 표지 이상은 없다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 420, 시각: 21.0초\n- YOLO 탐지 건수: 총 4건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9292, bbox_xyxy=[829.9, 364.0, 1163.9, 537.6], track_id=4\n- #2: class=car, confidence=0.7527, bbox_xyxy=[577.6, 365.9, 616.4, 398.3], track_id=169\n- #3: class=car, confidence=0.7436, bbox_xyxy=[641.1, 358.2, 670.8, 382.2], track_id=247\n- #4: class=car, confidence=0.6718, bbox_xyxy=[545.3, 349.7, 569.5, 370.4], track_id=51\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+      "error": null,
+      "resolution": "first_attempt_ok",
+      "attempt_count": 1,
+      "retry_used": false,
+      "initial_failure_reason": null,
+      "total_prompt_tokens": 1434,
+      "total_generated_tokens": 285,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 420, 시각: 21.0초\n- YOLO 탐지 건수: 총 4건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.9292, bbox_xyxy=[829.9, 364.0, 1163.9, 537.6], track_id=4\n- #2: class=car, confidence=0.7527, bbox_xyxy=[577.6, 365.9, 616.4, 398.3], track_id=169\n- #3: class=car, confidence=0.7436, bbox_xyxy=[641.1, 358.2, 670.8, 382.2], track_id=247\n- #4: class=car, confidence=0.6718, bbox_xyxy=[545.3, 349.7, 569.5, 370.4], track_id=51\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+          "sampling": {
+            "max_new_tokens": 768,
+            "temperature": 0.2,
+            "reasoning_effort": "none"
+          },
+          "raw_output": "{\"observation\": \"흐린 날씨의 직선 도로를 차량이 주행 중이며 전방 차선에 여러 대의 차량이 정체되어 있다. 오른쪽 차선에는 은색 세단이 가까이 주행 중이고, 전방 중앙 차선에는 검은색 차량과 흰색 차량 등이 보인다. 양쪽은 나무와 가로수가 늘어서 있고 보행자는 확인되지 않는다.\", \"review_notes\": \"#1은 오른쪽 은색 세단으로 위치와 크기가 타당하다. #2~#4는 전방 차선의 작은 차량들로 서로 인접해 있으나 각각 분리된 차량으로 보이며 중복으로 단정하기는 어렵다. 전방 도로 중앙 원근선 부근의 더 작은 차량들은 해상도상 확인이 제한적이며, 보행자·신호등·차선 표지 이상은 없다.\"}<|end_message|>",
+          "observation": "흐린 날씨의 직선 도로를 차량이 주행 중이며 전방 차선에 여러 대의 차량이 정체되어 있다. 오른쪽 차선에는 은색 세단이 가까이 주행 중이고, 전방 중앙 차선에는 검은색 차량과 흰색 차량 등이 보인다. 양쪽은 나무와 가로수가 늘어서 있고 보행자는 확인되지 않는다.",
+          "review_notes": "#1은 오른쪽 은색 세단으로 위치와 크기가 타당하다. #2~#4는 전방 차선의 작은 차량들로 서로 인접해 있으나 각각 분리된 차량으로 보이며 중복으로 단정하기는 어렵다. 전방 도로 중앙 원근선 부근의 더 작은 차량들은 해상도상 확인이 제한적이며, 보행자·신호등·차선 표지 이상은 없다.",
+          "parse_status": "ok",
+          "parse_error": null,
+          "finish_reason": "stop",
+          "truncated": false,
+          "prompt_tokens": 1434,
+          "generated_tokens": 285,
+          "inference_s": 1.8409,
+          "failure_reason": null,
+          "runtime_error": null,
+          "accepted": true
+        }
+      ],
+      "detection_input": {
+        "total_count": 4,
+        "passed_count": 4,
+        "omitted_count": 0,
+        "truncated_for_budget": false,
+        "selection_rule": "all_detections_confidence_desc"
+      }
+    }
+  },
+  {
+    "index": 4,
+    "frame_index": 540,
+    "time_s": 26.999,
+    "raw_image": "media/keyframes/raw/kf_04_f000540.jpg",
+    "review_image": "media/keyframes/demo_drive_v3_exp/review/kf_04_f000540.jpg",
+    "raw_url": "./media/keyframes/raw/kf_04_f000540.jpg",
+    "review_url": "./media/keyframes/demo_drive_v3_exp/review/kf_04_f000540.jpg",
+    "detection_count": 6,
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6678,
+        "bbox_xyxy": [
+          543.2,
+          377.9,
+          568.2,
+          398.2
+        ],
+        "track_id": 51
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7942,
+        "bbox_xyxy": [
+          567.5,
+          375.2,
+          610.6,
+          412.8
+        ],
+        "track_id": 169
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7888,
+        "bbox_xyxy": [
+          640.8,
+          376.5,
+          676.7,
+          405.5
+        ],
+        "track_id": 247
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.7111,
+        "bbox_xyxy": [
+          343.3,
+          379.9,
+          378.0,
+          408.1
+        ],
+        "track_id": 474
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.6191,
+        "bbox_xyxy": [
+          1.5,
+          398.0,
+          53.8,
+          420.2
+        ],
+        "track_id": 480
+      },
+      {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.438,
+        "bbox_xyxy": [
+          120.7,
+          388.6,
+          156.3,
+          408.7
+        ],
+        "track_id": 472
+      }
+    ],
+    "inkling": {
+      "status": "ok",
+      "observation": "흐린 날씨의 직선 도로를 차량이 주행하는 시점이다. 전방 차선에 검은색 차량과 그 뒤 차량들이 보이고, 좌우 도로변에는 나무와 건물이 배치되어 있다. 보행자는 보이지 않는다.",
+      "review_notes": "전방 차량군(#1~#4)은 도로 중앙 차선 방향에 위치해 대응이 타당하다. 좌측 도로변 차량(#5~#6)은 도로 밖/주차 구역 쪽으로 보이며 좌표 대조 시 일부 오탐·중복 가능성을 확인해야 한다. 우측 도로변 차량이나 보행자 미탐지는 뚜렷하지 않으나, 흐린 조도와 대시보드 반사로 작은 차량 확인이 어렵다.",
+      "parse_status": "ok",
+      "parse_error": null,
+      "finish_reason": "stop",
+      "truncated": false,
+      "prompt_tokens": 1527,
+      "generated_tokens": 250,
+      "inference_s": 1.6966,
+      "raw_output": "{\"observation\": \"흐린 날씨의 직선 도로를 차량이 주행하는 시점이다. 전방 차선에 검은색 차량과 그 뒤 차량들이 보이고, 좌우 도로변에는 나무와 건물이 배치되어 있다. 보행자는 보이지 않는다.\", \"review_notes\": \"전방 차량군(#1~#4)은 도로 중앙 차선 방향에 위치해 대응이 타당하다. 좌측 도로변 차량(#5~#6)은 도로 밖/주차 구역 쪽으로 보이며 좌표 대조 시 일부 오탐·중복 가능성을 확인해야 한다. 우측 도로변 차량이나 보행자 미탐지는 뚜렷하지 않으나, 흐린 조도와 대시보드 반사로 작은 차량 확인이 어렵다.\"}<|end_message|>",
+      "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 540, 시각: 26.999초\n- YOLO 탐지 건수: 총 6건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.7942, bbox_xyxy=[567.5, 375.2, 610.6, 412.8], track_id=169\n- #2: class=car, confidence=0.7888, bbox_xyxy=[640.8, 376.5, 676.7, 405.5], track_id=247\n- #3: class=car, confidence=0.7111, bbox_xyxy=[343.3, 379.9, 378.0, 408.1], track_id=474\n- #4: class=car, confidence=0.6678, bbox_xyxy=[543.2, 377.9, 568.2, 398.2], track_id=51\n- #5: class=car, confidence=0.6191, bbox_xyxy=[1.5, 398.0, 53.8, 420.2], track_id=480\n- #6: class=car, confidence=0.4380, bbox_xyxy=[120.7, 388.6, 156.3, 408.7], track_id=472\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+      "error": null,
+      "resolution": "first_attempt_ok",
+      "attempt_count": 1,
+      "retry_used": false,
+      "initial_failure_reason": null,
+      "total_prompt_tokens": 1527,
+      "total_generated_tokens": 250,
+      "attempts": [
+        {
+          "attempt": 1,
+          "prompt": "당신은 주행·CCTV 영상 검수 분석가입니다. 첨부된 원본 이미지를 보고 아래 YOLO 탐지 정보와 대조하여 한국어로 간결한 단일 JSON 객체만 출력하세요.\n\n[프레임 메타데이터]\n- 원본 해상도: 1164 x 874 (bbox_xyxy는 원본 픽셀 기준 [x1, y1, x2, y2])\n- 프레임 번호: 540, 시각: 26.999초\n- YOLO 탐지 건수: 총 6건\n\n[YOLO 탐지 목록]\n- #1: class=car, confidence=0.7942, bbox_xyxy=[567.5, 375.2, 610.6, 412.8], track_id=169\n- #2: class=car, confidence=0.7888, bbox_xyxy=[640.8, 376.5, 676.7, 405.5], track_id=247\n- #3: class=car, confidence=0.7111, bbox_xyxy=[343.3, 379.9, 378.0, 408.1], track_id=474\n- #4: class=car, confidence=0.6678, bbox_xyxy=[543.2, 377.9, 568.2, 398.2], track_id=51\n- #5: class=car, confidence=0.6191, bbox_xyxy=[1.5, 398.0, 53.8, 420.2], track_id=480\n- #6: class=car, confidence=0.4380, bbox_xyxy=[120.7, 388.6, 156.3, 408.7], track_id=472\n\n[대조 및 작성 원칙]\n- 미탐지(누락) 의심을 적기 전에 [YOLO 탐지 목록]의 bbox_xyxy 좌표(가로 0~1164, 세로 0~874)를 먼저 확인하세요. 특정 차량·객체 위치에 이미 대응하는 bbox(#번호)가 있으면 '이미 탐지됨(#번호)'으로 구분하고 누락으로 적지 마세요. 목록의 어느 bbox와도 대응하지 않는 객체만 '미탐지 의심'으로 구분하세요.\n- observation: 2~3문장(약 180자 이내)으로 도로·날씨·주요 차량/보행자 배치만 객관적이고 간결하게 요약하세요.\n- review_notes: 2~3문장(약 220자 이내)으로 작성하되, 탐지 번호(#1, #2, ...)를 하나씩 길게 나열하지 말고 인접하거나 같은 역할의 객체는 묶어서(예: #1~#3) 오탐·중복·미탐지 의심·안전 주의점만 핵심 위주로 적으세요.\n- 코드 펜스(```), 서문, 후문 없이 반드시 아래 두 키만 가진 유효한 JSON 객체 하나만 출력하세요.\n{\"observation\": \"<간결한 객관적 관찰>\", \"review_notes\": \"<간결한 대조 검수 의견>\"}\n",
+          "sampling": {
+            "max_new_tokens": 768,
+            "temperature": 0.2,
+            "reasoning_effort": "none"
+          },
+          "raw_output": "{\"observation\": \"흐린 날씨의 직선 도로를 차량이 주행하는 시점이다. 전방 차선에 검은색 차량과 그 뒤 차량들이 보이고, 좌우 도로변에는 나무와 건물이 배치되어 있다. 보행자는 보이지 않는다.\", \"review_notes\": \"전방 차량군(#1~#4)은 도로 중앙 차선 방향에 위치해 대응이 타당하다. 좌측 도로변 차량(#5~#6)은 도로 밖/주차 구역 쪽으로 보이며 좌표 대조 시 일부 오탐·중복 가능성을 확인해야 한다. 우측 도로변 차량이나 보행자 미탐지는 뚜렷하지 않으나, 흐린 조도와 대시보드 반사로 작은 차량 확인이 어렵다.\"}<|end_message|>",
+          "observation": "흐린 날씨의 직선 도로를 차량이 주행하는 시점이다. 전방 차선에 검은색 차량과 그 뒤 차량들이 보이고, 좌우 도로변에는 나무와 건물이 배치되어 있다. 보행자는 보이지 않는다.",
+          "review_notes": "전방 차량군(#1~#4)은 도로 중앙 차선 방향에 위치해 대응이 타당하다. 좌측 도로변 차량(#5~#6)은 도로 밖/주차 구역 쪽으로 보이며 좌표 대조 시 일부 오탐·중복 가능성을 확인해야 한다. 우측 도로변 차량이나 보행자 미탐지는 뚜렷하지 않으나, 흐린 조도와 대시보드 반사로 작은 차량 확인이 어렵다.",
+          "parse_status": "ok",
+          "parse_error": null,
+          "finish_reason": "stop",
+          "truncated": false,
+          "prompt_tokens": 1527,
+          "generated_tokens": 250,
+          "inference_s": 1.6966,
+          "failure_reason": null,
+          "runtime_error": null,
+          "accepted": true
+        }
+      ],
+      "detection_input": {
+        "total_count": 6,
+        "passed_count": 6,
+        "omitted_count": 0,
+        "truncated_for_budget": false,
+        "selection_rule": "all_detections_confidence_desc"
+      }
+    }
+  }
+]

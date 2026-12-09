@@ -51,15 +51,14 @@
           <div class="upload-file-row">
             <label for="video-upload-input" class="upload-field-label">MP4 영상 선택</label>
             <input type="file" id="video-upload-input" accept=".mp4,video/mp4">
-            <button type="button" id="upload-submit-btn" class="btn-primary">업로드 및 분석 요청</button>
+            <button type="button" id="upload-submit-btn" disabled class="btn-primary">업로드 및 분석 요청</button>
           </div>
 
           <div class="upload-options-row">
             <label class="option-field">
               <span>YOLO 모델</span>
-              <select id="job-model-select" aria-label="YOLO 모델 선택">
-                <option value="yolo11n_coco_default">기본 모델 (YOLO11n COCO)</option>
-                <option value="yolo11n_drive_v2_exp">주행 특화 v2 — 실험 (BDD100K 5k)</option>
+              <select id="job-model-select" disabled aria-label="YOLO 모델 선택">
+                <option value="">모델 목록 불러오는 중…</option>
               </select>
             </label>
             <label class="option-field">

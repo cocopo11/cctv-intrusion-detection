@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """Export sanitized, static public demo bundles from verified real GPU runs.
 
-This script is strictly read-only with respect to runs/ and samples/.
-- Single-run mode (export_public_demo, format v1.0): preserves legacy single-run export.
-- Multi-model mode (export_multi_model_public_demo, format v2.0): exports two verified
-  real GPU model results (default COCO YOLO11n vs driving-specialized v2 experimental)
-  sharing driving_01.mp4 and verified-identical raw keyframe JPEGs while isolating
-  per-model detections, tracks, review JPEGs, Inkling descriptions, and provenance.
+Single-run mode preserves the legacy format. Multi-model mode verifies the three
+published results against the recorded media and model identities before export.
 """
 
 from __future__ import annotations
@@ -17,7 +13,7 @@ import json
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +32,16 @@ from pipeline_schema import (  # noqa: E402
     write_json,
 )
 from web.run_repository import RunRepository  # noqa: E402
+from yolo_model_registry import MODEL_REGISTRY  # noqa: E402
+
+VIDEO_SHA256 = "2a765f83479f0cc12ee00d31135300eb36c147e015b47725d4295d6863761c73"
+FRAME_INDICES = [60, 180, 300, 420, 540]
+# Each digest pins the sorted JSON map of source artifact names to SHA-256 values.
+PUBLIC_RESULTS = {
+    "demo_default_coco": ("yolo11n_coco_default", "1a44714358d958a8da36b4ef0aeb6dc4423d3793bda8492899ffe00d871bb8e7"),
+    "demo_drive_v2_exp": ("yolo11n_drive_v2_exp", "5561675603172a875c26e26bcdfdab92e223ee1aba72e5809822b035ace3d7cc"),
+    "demo_drive_v3_exp": ("yolo11n_drive_v3_exp", "860575cf85e772fe2a90671ae1a4fc51088c7455107b2b55b97b0a028c4775d0"),
+}
 
 DEMO_FORMAT_VERSION = "1.0"
 MULTI_DEMO_FORMAT_VERSION = "2.0"
@@ -48,55 +54,51 @@ SAMPLE_SOURCE_INFO = {
 }
 
 FINETUNE_BENCHMARK_SUMMARY: dict[str, Any] = {
-    "scope": "BDD100K 2018 라벨 기반 6클래스 연구용 층화 부분집합 (train 5,000 / val 1,000 / test_v2 1,000, GT 12,264박스)",
-    "not_official_benchmark_note": (
-        "공식 BDD100K Detection 2020 벤치마크와 동일하지 않으며, "
-        "다중 객체 추적(Tracking) 정확도나 Inkling 장면 설명 정확도 개선으로 확대 해석하지 않습니다."
-    ),
+    "scope": "BDD100K 2018 통합 라벨의 6클래스 정지 이미지 부분집합 · test_v3 2,000장, GT 24,813개",
+    "not_official_benchmark_note": "공식 BDD100K Detection 2020 점수와 평가 범위가 다릅니다. 추적 및 Inkling 설명 정확도는 측정하지 않았습니다.",
     "models": [
         {
             "name": "원본 YOLO11n (COCO 기본값)",
             "model_id": "yolo11n_coco_default",
-            "map50": 0.2937,
-            "map50_95": 0.1689,
-            "precision_04": 0.8721,
-            "recall_04": 0.2931,
-            "f1_04": 0.4388,
-            "tp": 3595,
-            "fp": 527,
-            "fn": 8669,
+            "map50": 0.2989,
+            "map50_95": 0.1718,
+            "precision_04": 0.8851,
+            "recall_04": 0.2926,
+            "f1_04": 0.4398,
+            "tp": 7260,
+            "fp": 942,
+            "fn": 17553
         },
         {
-            "name": "파인튜닝 v1 (1,000장)",
-            "model_id": "yolo11n_drive_v1",
-            "map50": 0.3262,
-            "map50_95": 0.1755,
-            "precision_04": 0.8375,
-            "recall_04": 0.4515,
-            "f1_04": 0.5867,
-            "tp": 5537,
-            "fp": 1074,
-            "fn": 6727,
-        },
-        {
-            "name": "주행 특화 v2 — 실험 (5,000장)",
+            "name": "주행 특화 v2 — 실험",
             "model_id": "yolo11n_drive_v2_exp",
-            "map50": 0.4259,
-            "map50_95": 0.2396,
-            "precision_04": 0.8755,
-            "recall_04": 0.4938,
-            "f1_04": 0.6315,
-            "tp": 6056,
-            "fp": 861,
-            "fn": 6208,
+            "map50": 0.4413,
+            "map50_95": 0.2453,
+            "precision_04": 0.8758,
+            "recall_04": 0.5011,
+            "f1_04": 0.6375,
+            "tp": 12435,
+            "fp": 1763,
+            "fn": 12378
         },
+        {
+            "name": "주행 특화 v3 — 실험",
+            "model_id": "yolo11n_drive_v3_exp",
+            "map50": 0.478,
+            "map50_95": 0.2734,
+            "precision_04": 0.8961,
+            "recall_04": 0.5219,
+            "f1_04": 0.6596,
+            "tp": 12950,
+            "fp": 1502,
+            "fn": 11863
+        }
     ],
     "known_limitations": [
-        "v2는 전체 TP가 크게 늘었지만 conf=0.4 기준 오탐(FP) 절대량도 527건→861건(+334건)으로 증가했습니다.",
-        "일부 클래스(car: 0.9205→0.8926, bicycle: 0.9091→0.7164)에서는 원본 대비 Precision 하락이 나타납니다.",
-        "motorcycle은 Recall 0.2543(FN 129/173), bicycle은 Recall 0.1912(FN 203/251)로 소형 이륜차 미탐지 한계가 남아 있습니다.",
-        "공개 샘플 영상(driving_01.mp4)에는 정답 추적 ID가 없어 추적 통계는 관측치이며, Inkling 시각-좌표 대조 오류(예: kf_00 좌측 빨간 차량)는 프롬프트 개선 후에도 남아 있습니다.",
-    ],
+        "v2에서 v3로 전체 FP는 1,763개에서 1,502개로 줄었지만 motorcycle Recall은 0.2450에서 0.2000으로 떨어지고 FN은 151개에서 160개로 늘었습니다.",
+        "v3의 bicycle Recall도 0.2137에 머물렀습니다.",
+        "단일 시드(seed=42)에서 학습량, 클래스·날씨 구성, 배경 비율(4% → 2%), 최적화 업데이트 수(약 4배)가 함께 바뀌어 각 요인의 효과를 분리할 수 없습니다."
+    ]
 }
 
 ALLOWED_CONFIG_KEYS = (
@@ -128,7 +130,8 @@ ALLOWED_CONFIG_KEYS = (
 )
 
 FORBIDDEN_EXPORT_RE = re.compile(
-    r"(/mnt/|/home/|/Users/|(?<![A-Za-z])[A-Za-z]:\\|(?<![A-Za-z])[A-Za-z]:/|logs/|\.log\b|sqlite3|user_reviews|uploads|localhost|127\.0\.0\.1|injected_fault)",
+    r"(/mnt/|/home/|/Users/|(?<![A-Za-z])[A-Za-z]:[\\/]|logs/|\.log\b|sqlite3|user_reviews?"
+    r'|uploads|localhost|127\.0\.0\.1|injected_fault|test[ _-]?memo|테스트\s*메모|"memo"\s*:)',
     re.IGNORECASE,
 )
 
@@ -192,7 +195,9 @@ def _sanitize_steps(steps: dict[str, Any] | None) -> dict[str, Any]:
     for step_name, step_val in steps.items():
         if not isinstance(step_val, dict):
             continue
-        cleaned = {k: v for k, v in step_val.items() if k != "log"}
+        public_keys = ("status", "duration_s", "returncode", "memory_used_mib", "threshold_mib",
+                       "error", "first_attempt_ok", "retry_recovered", "final_failed")
+        cleaned = {k: step_val[k] for k in public_keys if k in step_val}
         out[step_name] = cleaned
     return out
 
@@ -233,6 +238,8 @@ def _assert_verified_video(video_path: Path) -> Path:
             f"Only the verified public sample '{ALLOWED_SAMPLE_FILENAME}' is allowed "
             f"(got {video_path.name!r})."
         )
+    if _sha256_file(video_path) != VIDEO_SHA256:
+        raise ValueError("Public sample video SHA-256 mismatch")
     return video_path
 
 
@@ -280,6 +287,9 @@ def export_public_demo(
         if errs:
             raise ValueError(f"Source {label} failed schema validation: {errs}")
 
+    recorded_video = project_root / detections["video"]["path"]
+    if not recorded_video.is_file() or _sha256_file(recorded_video) != VIDEO_SHA256:
+        raise ValueError("Source run video does not match the public sample")
     run_id = run_dir.name
     repo = RunRepository(runs_root=run_dir.parent, project_root=project_root)
     detail, detail_warnings = repo.get_run_detail(run_id)
@@ -501,8 +511,76 @@ def _verify_combined_correspondence(
     }
 
 
+def _comparison_root(project_root: Path) -> Path:
+    return project_root / "runs/stage27_multivideo/comparison/driving_01"
+
+
+def _verify_public_result(
+    run_id: str, yolo_dir: Path, inkling_dir: Path, model: dict[str, Any],
+) -> dict[str, str]:
+    model_id, digest = PUBLIC_RESULTS[run_id]
+    expected = MODEL_REGISTRY[model_id]
+    if (model.get("model_id") != model_id or model.get("model_version") != expected["version"]
+            or model.get("weights_sha256") != expected["expected_sha256"]):
+        raise ValueError("Public model identity mismatch")
+
+    files = ["detections.json", "keyframes.json", "inkling/descriptions.json"]
+    for index, frame in enumerate(FRAME_INDICES):
+        for kind in ("raw", "review"):
+            files.append(f"keyframes/{kind}/kf_{index:02d}_f{frame:06d}.jpg")
+    artifacts = {}
+    for name in files:
+        source = inkling_dir if name.startswith("inkling/") else yolo_dir
+        artifacts[name] = _sha256_file(source / name)
+    if hashlib.sha256(json.dumps(artifacts, sort_keys=True).encode()).hexdigest() != digest:
+        raise ValueError("Public artifact SHA-256 mismatch")
+
+    if run_id == "demo_drive_v3_exp":
+        completed = json.loads((yolo_dir / "completed.json").read_text())
+        identity = completed["identity"]
+        if (identity["video_sha256"] != VIDEO_SHA256 or identity["indices"] != FRAME_INDICES
+                or identity["model_sha256"] != expected["expected_sha256"]
+                or completed["artifacts"] != artifacts):
+            raise ValueError("Public completion record mismatch")
+    return artifacts
+
+
+def _fresh_run_summary(
+    run_dir: Path, detections: dict[str, Any], descriptions: dict[str, Any],
+) -> dict[str, Any]:
+    steps = {}
+    starts = {}
+    gpu = {}
+    timing = {}
+    for name, doc in (("yolo", detections), ("inkling", descriptions)):
+        record = json.loads((run_dir / f"{name}_stage.json").read_text())
+        release = record["release"]
+        if record["returncode"] != 0 or release["status"] != "ok":
+            raise ValueError(f"Incomplete {name} run")
+        with (run_dir / f"{name}.log").open() as log:
+            stamp = next((line for line in log if line.startswith("# Started: ")), "")
+            starts[name] = datetime.fromisoformat(stamp.removeprefix("# Started: ").strip())
+        seconds = record["wall_s"]
+        steps[name] = {"status": "ok", "duration_s": seconds, "returncode": 0}
+        steps[f"gpu_release_after_{name}"] = release
+        timing[f"{name}_step_s"] = seconds
+        gpu[f"{name}_peak_mib"] = doc["gpu"]["nvidia_smi_peak_mib"]
+        gpu[f"after_{name}_mib"] = release["memory_used_mib"]
+        if name == "yolo":
+            gpu["baseline_mib"] = record["baseline_mib"]
+    finish = starts["inkling"] + timedelta(seconds=timing["inkling_step_s"])
+    timing.update(total_s=round((finish - starts["yolo"]).total_seconds(), 3),
+                  yolo_model_load_s=detections["timing"]["model_load_s"],
+                  yolo_inference_s=detections["timing"]["inference_s"],
+                  inkling_model_load_s=descriptions["model_load_s"],
+                  inkling_inference_s=descriptions["total_inference_s"])
+    return {"status": "success", "started_at": starts["yolo"].isoformat(),
+            "finished_at": finish.isoformat(), "steps": steps, "timing": timing, "gpu": gpu,
+            "config": detections["model"]}
+
+
 def default_multi_model_specs(project_root: Path = REPO_ROOT) -> list[dict[str, Any]]:
-    """Return the two verified real GPU specs (default COCO vs driving-specialized v2)."""
+    """Return the three verified public sample runs."""
     return [
         {
             "demo_run_id": "demo_default_coco",
@@ -520,6 +598,14 @@ def default_multi_model_specs(project_root: Path = REPO_ROOT) -> list[dict[str, 
             "yolo_run_dir": project_root / "runs" / "web" / "e2e_stage20_run" / "runs" / "20261205_104237_driving_01_f41e80",
             "inkling_run_dir": project_root / "runs" / "web" / "stage21_eval" / "runs" / "stage21_v2_5kf",
         },
+        {
+            "demo_run_id": "demo_drive_v3_exp",
+            "display_label": MODEL_REGISTRY["yolo11n_drive_v3_exp"]["label"],
+            "short_label": MODEL_REGISTRY["yolo11n_drive_v3_exp"]["short_label"],
+            "experimental": True,
+            "yolo_run_dir": _comparison_root(project_root) / "yolo11n_drive_v3_exp",
+            "inkling_run_dir": _comparison_root(project_root) / "yolo11n_drive_v3_exp",
+        },
     ]
 
 
@@ -530,7 +616,7 @@ def export_multi_model_public_demo(
     project_root: Path = REPO_ROOT,
     backup_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Export a 2-model comparative static public demo (format v2.0) with strict isolation.
+    """Export a 3-model comparative static public demo (format v2.0) with strict isolation.
 
     Safety guarantees:
     - Builds and validates all new JSON/media inside a temporary staging directory first.
@@ -540,17 +626,19 @@ def export_multi_model_public_demo(
     - On any swap failure, restores the previous target directories from backup while
       preserving backup_dir intact.
     """
-    if len(specs) < 2:
-        raise ValueError("Multi-model export requires at least 2 model specs.")
+    if [s["demo_run_id"] for s in specs] != list(PUBLIC_RESULTS):
+        raise ValueError("Multi-model export requires the three registered public model specs in order.")
     video_path = _assert_verified_video(video_path)
     out_dir = out_dir.resolve()
     project_root = project_root.resolve()
+
+    if video_path != (project_root / "samples" / ALLOWED_SAMPLE_FILENAME).resolve():
+        raise ValueError("Expected samples/driving_01.mp4")
 
     # Phase 1: Validate all specs, check correspondence & cross-model frame alignment BEFORE writing.
     validated_entries: list[dict[str, Any]] = []
     expected_frame_sig: list[tuple[int, int, float]] | None = None
     first_raw_hashes: dict[str, str] | None = None
-    all_raw_identical = True
 
     for spec in specs:
         demo_run_id = str(spec["demo_run_id"])
@@ -563,15 +651,25 @@ def export_multi_model_public_demo(
 
         corr = _verify_combined_correspondence(yolo_dir, inkling_dir)
 
-        yolo_summary = json.loads((yolo_dir / "summary.json").read_text(encoding="utf-8"))
-        ink_summary = json.loads((inkling_dir / "summary.json").read_text(encoding="utf-8"))
         detections = json.loads((yolo_dir / "detections.json").read_text(encoding="utf-8"))
         keyframes_doc = json.loads((yolo_dir / "keyframes.json").read_text(encoding="utf-8"))
         descriptions_doc = json.loads((inkling_dir / "inkling" / "descriptions.json").read_text(encoding="utf-8"))
 
+        artifacts = _verify_public_result(demo_run_id, yolo_dir, inkling_dir, detections["model"])
+        if combined != (demo_run_id != "demo_drive_v3_exp"):
+            raise ValueError("Unexpected public result provenance")
+        if combined:
+            yolo_summary = json.loads((yolo_dir / "summary.json").read_text(encoding="utf-8"))
+            ink_summary = json.loads((inkling_dir / "summary.json").read_text(encoding="utf-8"))
+            for summary in (yolo_summary, ink_summary):
+                if validate_summary(summary) or summary["status"] != "success" or summary["config"].get("dry_run"):
+                    raise ValueError("Expected a successful real run summary")
+            if (corr["inkling_provenance"] or {}).get("source_run_id") != yolo_dir.name:
+                raise ValueError("Incorrect combined source run")
+        else:
+            yolo_summary = ink_summary = _fresh_run_summary(yolo_dir, detections, descriptions_doc)
+
         for label, errs in (
-            (f"{demo_run_id}/yolo/summary.json", validate_summary(yolo_summary)),
-            (f"{demo_run_id}/inkling/summary.json", validate_summary(ink_summary)),
             (f"{demo_run_id}/detections.json", validate_detections(detections)),
             (f"{demo_run_id}/keyframes.json", validate_keyframes(keyframes_doc)),
             (f"{demo_run_id}/inkling/descriptions.json", validate_descriptions(descriptions_doc)),
@@ -587,6 +685,9 @@ def export_multi_model_public_demo(
         detail_warnings = [
             w for w in detail_warnings if w != "Recorded video path resolves outside project_root."
         ]
+        if not combined:
+            detail_warnings.remove("summary.json is missing; run is treated as incomplete.")
+            detail["status"] = ink_summary["status"]
         if detail_warnings or kf_warnings:
             raise ValueError(
                 f"Unexpected warnings for {demo_run_id}: detail={detail_warnings}, keyframes={kf_warnings}"
@@ -606,11 +707,12 @@ def export_multi_model_public_demo(
         if first_raw_hashes is None:
             first_raw_hashes = corr["raw_image_sha256"]
         elif corr["raw_image_sha256"] != first_raw_hashes:
-            all_raw_identical = False
+            raise ValueError("Raw keyframe SHA-256 mismatch across models")
 
         validated_entries.append(
             {
                 "spec": spec,
+                "artifacts": artifacts,
                 "demo_run_id": demo_run_id,
                 "yolo_dir": yolo_dir,
                 "inkling_dir": inkling_dir,
@@ -644,10 +746,11 @@ def export_multi_model_public_demo(
         dest_video = media_dir / ALLOWED_SAMPLE_FILENAME
         shutil.copy2(video_path, dest_video)
         video_sha256 = _sha256_file(dest_video)
+        if video_sha256 != VIDEO_SHA256:
+            raise ValueError("Staged sample video SHA-256 mismatch")
 
         shared_raw_dir = kf_media_root / "raw"
-        if all_raw_identical:
-            shared_raw_dir.mkdir(parents=True, exist_ok=True)
+        shared_raw_dir.mkdir(parents=True, exist_ok=True)
 
         exported_at = datetime.now(timezone.utc).isoformat()
         manifest_runs: list[dict[str, Any]] = []
@@ -672,9 +775,6 @@ def export_multi_model_public_demo(
             run_data_dir.mkdir(parents=True, exist_ok=True)
             run_rev_dir = kf_media_root / demo_run_id / "review"
             run_rev_dir.mkdir(parents=True, exist_ok=True)
-            run_raw_dir = shared_raw_dir if all_raw_identical else (kf_media_root / demo_run_id / "raw")
-            run_raw_dir.mkdir(parents=True, exist_ok=True)
-
             sanitized_keyframes: list[dict[str, Any]] = []
             for kf in joined_kfs:
                 raw_rel = str(kf.get("raw_image") or "")
@@ -684,22 +784,20 @@ def export_multi_model_public_demo(
                 raw_name = raw_src.name
                 rev_name = rev_src.name
 
-                if all_raw_identical:
-                    if not raw_copied_shared:
-                        shutil.copy2(raw_src, shared_raw_dir / raw_name)
-                        images_copied += 1
-                    raw_img_rel = f"media/keyframes/raw/{raw_name}"
-                    raw_url = f"./media/keyframes/raw/{raw_name}"
-                else:
-                    shutil.copy2(raw_src, run_raw_dir / raw_name)
+                if not raw_copied_shared:
+                    shutil.copy2(raw_src, shared_raw_dir / raw_name)
                     images_copied += 1
-                    raw_img_rel = f"media/keyframes/{demo_run_id}/raw/{raw_name}"
-                    raw_url = f"./media/keyframes/{demo_run_id}/raw/{raw_name}"
+                raw_img_rel = f"media/keyframes/raw/{raw_name}"
+                raw_url = f"./{raw_img_rel}"
 
                 shutil.copy2(rev_src, run_rev_dir / rev_name)
                 images_copied += 1
                 rev_img_rel = f"media/keyframes/{demo_run_id}/review/{rev_name}"
                 rev_url = f"./media/keyframes/{demo_run_id}/review/{rev_name}"
+
+                for source_rel, staged_rel in ((raw_rel, raw_img_rel), (rev_rel, rev_img_rel)):
+                    if _sha256_file(staging_dir / staged_rel) != entry["artifacts"][source_rel]:
+                        raise ValueError(f"Staged image SHA-256 mismatch: {staged_rel}")
 
                 sanitized_keyframes.append(
                     {
@@ -715,8 +813,7 @@ def export_multi_model_public_demo(
                         "inkling": kf["inkling"],
                     }
                 )
-            if all_raw_identical:
-                raw_copied_shared = True
+            raw_copied_shared = True
 
             clean_video = _sanitize_video_meta(
                 detail.get("video"), rel_url=f"./media/{ALLOWED_SAMPLE_FILENAME}"
@@ -734,9 +831,9 @@ def export_multi_model_public_demo(
                 "yolo_source_run_id": yolo_dir.name,
                 "yolo_started_at": yolo_summary.get("started_at"),
                 "inkling_source_run_id": inkling_dir.name,
-                "inkling_regenerated_at": ink_summary.get("finished_at"),
+                "inkling_regenerated_at": ink_summary.get("finished_at") if combined else None,
                 "keyframes_sha256": corr["keyframes_sha256"],
-                "raw_images_shared": all_raw_identical,
+                "raw_images_shared": True,
                 "inkling_config": {
                     "max_new_tokens": ink_model_cfg.get("max_new_tokens"),
                     "retry_max_new_tokens": ink_retry_cfg.get("retry_max_new_tokens"),
@@ -751,7 +848,7 @@ def export_multi_model_public_demo(
                     "YOLO 탐지·추적 결과와 출력 안정화 설정으로 재생성한 Inkling 설명 결과를 정합성 검증 후 결합한 정적 비교 샘플입니다. "
                     "전체 파이프라인을 1회 연속 실행한 합산 소요 시간(total_s)은 임의로 산출하지 않고 각 단계의 개별 실측치만 표기합니다."
                     if combined
-                    else "단일 연속 실행에서 생성된 산출물입니다."
+                    else "한 영상에서 연속 실행했습니다. 전체 소요 시간은 YOLO 시작부터 Inkling 종료까지이며 두 단계 사이의 시간도 포함합니다."
                 ),
             }
 
@@ -761,13 +858,11 @@ def export_multi_model_public_demo(
                     raw_steps["yolo"] = {
                         **raw_steps["yolo"],
                         "source_run_id": yolo_dir.name,
-                        "note": f"원본 YOLO 실행({yolo_dir.name}) 산출물",
                     }
                 if isinstance(raw_steps.get("inkling"), dict):
                     raw_steps["inkling"] = {
                         **raw_steps["inkling"],
                         "source_run_id": inkling_dir.name,
-                        "note": f"설명 재생성 실행({inkling_dir.name}) 산출물",
                     }
 
             raw_timing = dict(ink_summary.get("timing") or {})
@@ -834,6 +929,7 @@ def export_multi_model_public_demo(
                     "short_label": spec["short_label"],
                     "experimental": bool(spec["experimental"]),
                     "model_id": yolo_sum_meta.get("model_id"),
+                    "model_version": yolo_sum_meta.get("model_version"),
                     "weights_sha256": yolo_sum_meta.get("weights_sha256"),
                     "status": effective_status,
                     "dry_run": False,
@@ -871,7 +967,7 @@ def export_multi_model_public_demo(
                 "filename": ALLOWED_SAMPLE_FILENAME,
                 "sha256": video_sha256,
                 "size_bytes": dest_video.stat().st_size,
-                "shared_raw_keyframes": all_raw_identical,
+                "shared_raw_keyframes": True,
             },
             "finetune_benchmark_summary": FINETUNE_BENCHMARK_SUMMARY,
             "runs": manifest_runs,
@@ -889,7 +985,7 @@ def export_multi_model_public_demo(
         backup_info: dict[str, Any] | None = None
         if target_data.exists() or target_kf_media.exists():
             if backup_dir is None:
-                ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+                ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                 backup_dir = project_root / "runs" / "web" / "demo_export_backups" / f"backup_{ts}"
             backup_dir = backup_dir.resolve()
             backup_dir.mkdir(parents=True, exist_ok=True)
@@ -915,29 +1011,12 @@ def export_multi_model_public_demo(
             }
 
         # Phase 4: Swap only target data/ and media/keyframes/ (plus shared video), rolling back from backup on error.
-        try:
-            target_media.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=out_dir) as swap_dir:
+            replacement_video = Path(swap_dir) / ALLOWED_SAMPLE_FILENAME
             if not target_video.is_file() or _sha256_file(target_video) != video_sha256:
-                shutil.copy2(dest_video, target_video)
-
-            if target_data.exists():
-                shutil.rmtree(target_data)
-            shutil.copytree(data_dir, target_data)
-
-            if target_kf_media.exists():
-                shutil.rmtree(target_kf_media)
-            shutil.copytree(kf_media_root, target_kf_media)
-        except Exception:
-            if backup_info is not None and backup_dir is not None:
-                if target_data.exists():
-                    shutil.rmtree(target_data)
-                if (backup_dir / "data").exists():
-                    shutil.copytree(backup_dir / "data", target_data)
-                if target_kf_media.exists():
-                    shutil.rmtree(target_kf_media)
-                if (backup_dir / "media_keyframes").exists():
-                    shutil.copytree(backup_dir / "media_keyframes", target_kf_media)
-            raise
+                shutil.copy2(dest_video, replacement_video)
+            _install_staged_bundle(data_dir, kf_media_root, target_data, target_kf_media,
+                                   replacement_video, target_video, backup_dir if backup_info else None)
 
         nojekyll = out_dir / ".nojekyll"
         if not nojekyll.exists():
@@ -947,7 +1026,7 @@ def export_multi_model_public_demo(
             "out_dir": str(out_dir),
             "demo_format_version": MULTI_DEMO_FORMAT_VERSION,
             "runs_exported": [r["run_id"] for r in manifest_runs],
-            "shared_raw_keyframes": all_raw_identical,
+            "shared_raw_keyframes": True,
             "images_copied": images_copied,
             "video_size_bytes": target_video.stat().st_size,
             "video_sha256": video_sha256,
@@ -957,9 +1036,28 @@ def export_multi_model_public_demo(
         shutil.rmtree(staging_dir, ignore_errors=True)
 
 
+def _install_staged_bundle(data_dir: Path, kf_media_root: Path, target_data: Path,
+                           target_kf_media: Path, replacement_video: Path, target_video: Path,
+                           backup_dir: Path | None) -> None:
+    try:
+        for source, target in ((data_dir, target_data), (kf_media_root, target_kf_media)):
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(source, target)
+        if replacement_video.exists():
+            replacement_video.replace(target_video)
+    except Exception:
+        for target, name in ((target_data, "data"), (target_kf_media, "media_keyframes")):
+            if target.exists():
+                shutil.rmtree(target)
+            if backup_dir is not None and (backup_dir / name).is_dir():
+                shutil.copytree(backup_dir / name, target)
+        raise
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Export a sanitized public static demo bundle (default: 2-model comparison)."
+        description="Export a sanitized public static demo bundle (default: 3-model comparison)."
     )
     parser.add_argument(
         "--run-dir",

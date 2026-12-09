@@ -1,16 +1,8 @@
 # 주행영상 분석·검수 로컬 웹 서비스 (YOLO11n + Inkling 2 Mini)
 
-기존 CCTV 침입 감지 저장소(`intrusion.py`)를 확장하여, **MP4 주행영상을 업로드하고 YOLO11n + ByteTrack 탐지·추적과 Inkling 2 Mini 멀티모달 분석을 별도 단일-GPU 워커에서 직렬 실행한 뒤, 로컬 웹 화면에서 원본·검수 이미지와 AI 참고 의견을 대조하고 사람 검수 상태·메모를 저장하는 주행영상 분석·검수 시스템**입니다.
+주행 MP4에서 YOLO11n과 ByteTrack으로 객체를 탐지·추적하고, 대표 프레임에서 Inkling 2 Mini의 설명과 실제 탐지 박스를 대조하는 로컬 검수 도구입니다. 사람 검수 상태와 메모를 프레임별로 저장합니다.
 
-> **공개 정적 웹 데모 (GitHub Pages)**: https://cocopo11.github.io/cctv-intrusion-detection/  
-> *(사전 분석된 공개 샘플에서 **기본 모델 결과**와 **주행 특화 v2 결과**를 전환·비교 체험 · 서버/GPU 불필요 · 구성 안내: [`docs/public_demo.md`](docs/public_demo.md))*
-
-### 핵심 문서 바로가기
-- **시연 절차 및 화면 가이드**: [`docs/demo_guide.md`](docs/demo_guide.md)
-- **YOLO11n 주행 파인튜닝 최종 평가 (`test_v2` 1,000장)**: [`docs/yolo_finetune_v2_final_eval.md`](docs/yolo_finetune_v2_final_eval.md) *(데이터 준비: [`yolo_finetune_prep.md`](docs/yolo_finetune_prep.md), v1 평가: [`yolo_finetune_final_eval.md`](docs/yolo_finetune_final_eval.md))*
-- **로컬 모델 선택 통합 검증**: [`docs/yolo_model_selection_integration.md`](docs/yolo_model_selection_integration.md)
-- **Inkling 출력 안정화·재시도·상태 집계**: [`docs/inkling_output_stabilization.md`](docs/inkling_output_stabilization.md)
-- **실행 환경 재현 및 잠금 파일**: [`docs/environment_repro.md`](docs/environment_repro.md), `envs/*.lock.txt`
+**[GitHub Pages에서 세 모델의 같은 장면 비교하기](https://cocopo11.github.io/cctv-intrusion-detection/)** · [데모 사용법](docs/public_demo.md)
 
 ---
 
@@ -19,9 +11,7 @@
 단일 RTX 5090 (32 GiB) + WSL2 환경에서 웹 서버(모델 비로딩)와 별도 단일-GPU 워커를 원클릭으로 기동·종료할 수 있습니다.
 
 ```bash
-cd <PROJECT_ROOT>
-
-# 1) 사전 환경·포트·잠금 점검 (기동 없이 확인)
+# 저장소 루트에서 사전 환경·포트·잠금 점검
 ./scripts/run_mvp.sh --check-only
 
 # 2) 웹 서버 + 별도 GPU 워커 함께 기동 (브라우저 접속: http://127.0.0.1:8765)
@@ -31,7 +21,7 @@ cd <PROJECT_ROOT>
 ./scripts/stop_mvp.sh
 ```
 
-> **파인튜닝 v2 가중치 미포함 안내**: 용량 및 저장소 관리 정책상 학습된 가중치(`runs/yolo_finetune/train_v2_50ep_seed42/weights/best.pt`, `*.pt`)는 Git 저장소에 포함되지 않습니다. v2 가중치 파일이 없거나 SHA-256이 일치하지 않는 환경에서는 로컬 서비스가 다른 모델로 조용히 대체하지 않고 **‘주행 특화 v2 — 실험’ 모델에 사용 불가 사유(`WEIGHTS_MISSING` / `WEIGHTS_HASH_MISMATCH`)를 표시**하며, 기본 모델(`yolo11n.pt`)만 실행할 수 있습니다.
+초기 선택은 **기본 모델 (YOLO11n COCO)**입니다. **주행 특화 v2 — 실험**과 **주행 특화 v3 — 실험**도 선택할 수 있습니다. `.pt` 가중치는 저장소에서 제외됩니다. 로컬 가중치가 없거나 SHA-256이 다르면 해당 실험 모델에 사용 불가 사유가 표시됩니다. 공개 데모에서는 가중치 없이 세 모델의 저장된 결과를 볼 수 있습니다. [환경 설정](docs/environment_repro.md) · [시연 가이드](docs/demo_guide.md)
 
 ---
 
@@ -39,17 +29,17 @@ cd <PROJECT_ROOT>
 
 ### 핵심 기능
 - **MP4 업로드·디코딩 검증·SQLite 영속 작업 큐**: XHR 실측 업로드 진행률, `--probe-only` 디코딩 사전 검증, `idempotency_key` 중복 방지 및 중단 복구(`web/job_store.py`, `web/job_worker.py`).
-- **로컬 YOLO 모델 선택 및 무결성 검증**: `기본 모델 (YOLO11n COCO)`을 기본값으로 유지하면서 로컬 실험 선택지로 `주행 특화 v2 — 실험 (BDD100K 5k)` 제공(`tools/yolo_model_registry.py`, `GET /api/models`). 등록된 `model_id`만 허용(임의 경로·URL 차단), SHA-256 사전·실행 직전 검증, COCO 80클래스(`bus=5, truck=7`) ↔ BDD100K 6클래스(`bus=4, truck=5`) 이름 기반 매핑 및 과거 실행 결과 호환.
+- **로컬 YOLO 모델 선택 및 무결성 검증**: `기본 모델 (YOLO11n COCO)`을 기본값으로 유지하면서 로컬 실험 선택지로 주행 특화 v2·v3 제공(`tools/yolo_model_registry.py`, `GET /api/models`). 등록된 `model_id`만 허용(임의 경로·URL 차단), SHA-256 사전·실행 직전 검증, COCO 80클래스(`bus=5, truck=7`) ↔ BDD100K 6클래스(`bus=4, truck=5`) 이름 기반 매핑 및 과거 실행 결과 호환.
 - **Inkling 2 Mini 단일 로드 멀티모달 분석 및 출력 안정화**: 프로세스당 vLLM(NVFP4+MXFP8) 1회 로드, 간결한 단일 JSON 프롬프트·`max_new_tokens=768`·잘림/검증 실패 프레임에 한한 최대 1회 재시도(`896` 토큰, 잘린 JSON 임의 보정 금지), 일부 설명 최종 실패 시 `partial` 상태 일관 전파(`tools/inkling_frames_describe.py`, `tools/drive_review.py`).
 - **원본/검수 비교·Canvas BBox 강조·사람 검수 기록**: 대표 프레임 5장, `<video>` 시점 이동, 원본+Canvas vs 검수 이미지 대조, 프레임별 사람 검수 상태 4종(`미검수`/`검수 완료`/`수정 필요`/`보류`) 및 메모 분리 저장(`runs/user_reviews/<run_id>.json`).
-- **공개 정적 웹 데모 (GitHub Pages)**: 원본 `runs/`를 수정하지 않고 검증된 실제 GPU 산출물만 정제 내보내기(`tools/export_public_demo.py`)하여, 서버·GPU 없이 **기본 모델 결과**와 **주행 특화 v2 결과**를 동일 프레임 시점에서 전환·비교 체험.
+- **공개 정적 웹 데모 (GitHub Pages)**: 원본 `runs/`를 수정하지 않고 검증된 실제 GPU 산출물만 정제 내보내기(`tools/export_public_demo.py`)하여, 서버·GPU 없이 **기본 모델과 주행 특화 v2·v3 결과**를 동일 프레임 시점에서 전환·비교 체험.
 
 ### 공개 정적 웹 데모 vs 로컬 GPU 서비스 차이
 
 | 구분 | 공개 정적 웹 데모 (GitHub Pages) | 로컬 GPU 웹 서비스 (`./scripts/run_mvp.sh`) |
 | --- | --- | --- |
 | **접속 주소** | https://cocopo11.github.io/cctv-intrusion-detection/ | `http://127.0.0.1:8765` |
-| **제공 데이터** | 사전 분석된 공개 샘플(`driving_01.mp4`, `comma2k19` MIT)의 **기본 모델 vs 주행 특화 v2** 2종 결과 | 사용자가 업로드한 MP4 영상의 실시간 분석 결과 |
+| **제공 데이터** | 사전 분석된 공개 샘플(`driving_01.mp4`, `comma2k19` MIT)의 **기본 모델 · 주행 특화 v2 · v3** 3종 결과 | 사용자가 업로드한 MP4 영상의 실시간 분석 결과 |
 | **새 영상 업로드·실시간 GPU 실행** | **미제공** (정적 HTML/JS/JSON, 서버·작업 큐·로컬 API 호출 없음) | **제공** (MP4 디코딩 검증, 모델 선택, SQLite 큐, 단일 GPU 직렬 워커) |
 | **모델 결과 전환·비교·BBox 강조·AI 의견** | **제공** (동일 `frame_index`·시점 유지 전환, Canvas BBox 강조, Inkling 참고 의견, 출처·한계 표시) | **제공** |
 | **사람 검수 상태·메모 저장** | 방문자 브라우저 `localStorage`에 **결과·모델별 분리 저장**·복원·초기화 (서버 미전송) | 서버 로컬 파일(`runs/user_reviews/<run_id>.json`) 영속 저장 |
@@ -58,9 +48,31 @@ cd <PROJECT_ROOT>
 - 바운딩박스(BBox) 좌표 직접 편집 및 웹 UI 프레임 단위 모델 재추론 트리거
 - 다중 사용자·로그인·권한 인증 및 외부 공개 GPU 추론 서버 운영
 - 실시간 RTSP 차량/CCTV 스트림 연동
-- 대규모 프로덕션 데이터셋 학습 (현재 v2 실험 모델은 BDD100K 2018 6클래스 5,000장 연구용 부분집합 기반)
+- 대규모 프로덕션 데이터셋 학습 (v2·v3 실험 모델은 각각 BDD100K 2018 6클래스 5,000장·20,000장 연구용 부분집합 기반)
 
 ---
+
+## 정지 이미지 탐지 평가 · `test_v3` 2,000장, GT 24,813개
+
+BDD100K 2018 라벨에서 person, bicycle, car, motorcycle, bus, truck을 선택한 연구용 부분집합입니다. 공식 BDD100K Detection 2020 점수와 평가 범위가 다릅니다. 아래 Micro 지표는 신뢰도 0.4, 매칭 IoU 0.5 기준입니다.
+
+| 모델 | mAP50 | mAP50-95 | Precision | Recall | F1 | TP | FP | FN |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 원본 YOLO11n COCO | 0.2989 | 0.1718 | 0.8851 | 0.2926 | 0.4398 | 7,260 | 942 | 17,553 |
+| 주행 특화 v2 | 0.4413 | 0.2453 | 0.8758 | 0.5011 | 0.6375 | 12,435 | 1,763 | 12,378 |
+| 주행 특화 v3 | 0.4780 | 0.2734 | 0.8961 | 0.5219 | 0.6596 | 12,950 | 1,502 | 11,863 |
+
+원본에서 v3로 mAP50-95는 0.1718 → 0.2734, Recall은 0.2926 → 0.5219로 올랐습니다. v2에서 v3로 전체 FP는 1,763 → 1,502개로 줄었지만 motorcycle Recall은 0.2450 → 0.2000으로 떨어졌고 FN은 151 → 160개로 늘었습니다.
+
+v2와 v3 사이에는 학습 이미지 수(5,000 → 20,000장), 클래스·시간대·날씨 구성, 배경 이미지 비율(4% → 2%), 최적화 업데이트 수(약 4배, v2는 추정치)가 함께 바뀌었습니다. 단일 시드(`seed=42`) 실험이므로 각 변경의 기여도와 시드 간 변동을 분리해 추정할 수 없습니다. [클래스별 평가 결과](docs/yolo_finetune_v3_final_eval.md)
+
+## 정답 라벨 없는 주행 영상 사례 · 7개 영상 × 3개 모델
+
+로컬 전용 BDD100K 클립 6개와 공개 MIT 샘플 `driving_01.mp4`에서 21개 조합을 확인했습니다. 19개는 새로 실행했고, 공개 샘플의 원본·v2 두 조합은 입력 영상·가중치·대표 프레임·탐지 목록과 생성 설정을 확인한 뒤 기존 결과를 재사용했습니다.
+
+- **자동 집계**에서 영상마다 고정한 5개 프레임의 Inkling 설명 105/105개가 첫 시도에 파싱됐습니다(`first_attempt_ok`).
+- **에이전트의 이미지·좌표 대조**에서 자전거 미탐, 오토바이를 bicycle로 분류한 사례, 연속 프레임의 추적 ID 단절을 확인했습니다. 공개 샘플 60번에서는 세 모델 모두 왼쪽 빨간 차를 탐지했지만 Inkling은 대응 박스가 없다고 설명했습니다.
+- **사용자의 직접 검수**는 수행하지 않았습니다. 영상별 정답 박스·추적 ID가 없는 소규모 사례 연구로, 탐지 건수와 ID 개수만으로 추적 정확도나 모델 순위를 판단할 수 없습니다. 기본 모델은 YOLO11n COCO로 유지합니다. [영상별 관측 및 사례](docs/yolo_v3_service_and_multivideo_eval.md)
 
 ## 3. YOLO11n 주행 도메인 파인튜닝 실험 요약 (`test_v2` 1,000장 기준)
 
@@ -109,7 +121,7 @@ flowchart LR
     Web -->|"작업 등록·조회"| DB[("SQLite 큐<br/>runs/jobs/jobs.sqlite3")]
     Worker["별도 GPU 워커 (web/job_worker.py)<br/>worker.lock · 직렬 1건 실행"] -->|"폴링·SHA-256 검증"| DB
     Worker -->|"서브프로세스 실행"| Pipeline["통합 파이프라인<br/>tools/drive_review.py"]
-    Pipeline -->|"1) 탐지·추적 (기본 / v2 선택)"| YOLO["YOLO11n + ByteTrack<br/>~/.venvs/cctv-yolo"]
+    Pipeline -->|"1) 탐지·추적 (기본 / v2 / v3 선택)"| YOLO["YOLO11n + ByteTrack<br/>~/.venvs/cctv-yolo"]
     Pipeline -->|"2) GPU 해제 후 멀티모달 분석"| Inkling["Inkling 2 Mini (vLLM NVFP4+MXFP8)<br/>~/.venvs/cctv-inkling"]
     YOLO --> RunDir["runs/drive_review/&lt;run_id&gt;/"]
     Inkling --> RunDir
@@ -170,7 +182,7 @@ python3 tools/drive_review.py --video samples/driving_01.mp4
 | 구분 | 기본값 / 제한 | 비고 |
 | --- | --- | --- |
 | **업로드 형식·크기·길이** | `.mp4` 전용 · 최대 `200 MB` · 최대 `180초` | 크기 초과 시 `413` 즉시 중단, `--probe-only` 디코딩 실패 시 `400` 거부 |
-| **YOLO 모델 선택** | 기본값 `yolo11n_coco_default`, 실험 선택 `yolo11n_drive_v2_exp` | 등록된 `model_id`만 허용, SHA-256 누락·불일치 시 사용 불가 표시(대체 금지) |
+| **YOLO 모델 선택** | 기본값 `yolo11n_coco_default`, 실험 선택 `yolo11n_drive_v2_exp`, `yolo11n_drive_v3_exp` | 등록된 `model_id`만 허용, SHA-256 누락·불일치 시 사용 불가 표시(대체 금지) |
 | **YOLO 기본 설정** | `classes=person,bicycle,car,motorcycle,bus,truck`, `conf=0.4`, `iou=0.5`, `imgsz=640`, `max_keyframes=5` | UI에서 모델·`classes`·`conf`·`max_keyframes`·`skip_inkling` 조정 가능 |
 | **Inkling 기본 설정** | `thinkingmachines/Inkling-2-Mini`, `max_model_len=4096`, `gpu_memory_utilization=0.86`, `max_new_tokens=768` (재시도 최대 1회 `896`), `reasoning_effort=none`, `temperature=0.2` | NVFP4+MXFP8 네이티브 실행(vLLM), 일부 설명 최종 실패 시 `partial` 상태 집계 |
 
@@ -187,12 +199,13 @@ python3 tools/drive_review.py --video samples/driving_01.mp4
 ### 모델 및 데이터 출처
 - **YOLO11n 기본 모델 (`yolo11n.pt`)**: Ultralytics YOLO11n 사전학습 가중치 (AGPL-3.0 / COCO 사전학습, 기본값)
 - **주행 특화 v2 실험 모델 (`yolo11n_drive_v2_exp`)**: BDD100K 2018 통합 라벨 6클래스 5,000장 부분집합 파인튜닝 로컬 가중치(저장소 미포함)
+- **주행 특화 v3 실험 모델 (`yolo11n_drive_v3_exp`)**은 같은 6클래스의 20,000장 부분집합으로 학습했습니다.
 - **Inkling 2 Mini (`thinkingmachines/Inkling-2-Mini`)**: Thinking Machines Lab 오픈 가중치 (Apache-2.0)
 - **샘플 주행영상 (`samples/driving_01.mp4`)**: `commaai/comma2k19` 공개 데이터셋 (MIT 라이선스)
 
 ### 핵심 주의사항 및 한계
 - **데이터 정합성 검증 ≠ 탐지·추적·설명 정확도 100%**: 파이프라인 정합성 통과는 시스템 무결성 검증일 뿐, 객체 탐지·분류·추적·설명이 100% 정확함을 뜻하지 않습니다.
-- **추적 ID 통계 해석**: 기준 영상(`driving_01.mp4`)에는 정답 추적 ID(GT)가 없으며, 고유 추적 ID 수(기본 `122` / v2 `184`)는 트래커 출력 기준 관측치일 뿐 물리적 차량 대수나 IDF1/HOTA 정확도가 아닙니다.
+- **추적 ID 통계 해석**: 기준 영상(`driving_01.mp4`)에는 정답 추적 ID(GT)가 없으며, 고유 추적 ID 수(기본 `122` / v2 `184` / v3 `179`)는 트래커 출력 기준 관측치일 뿐 물리적 차량 대수나 IDF1/HOTA 정확도가 아닙니다.
 - **Inkling 내용 대조 오류**: 파싱이 성공해도 이미지와 텍스트 bbox 좌표 대조 오류(예: `kf_00` 좌측 빨간 차량)가 발생할 수 있으므로 AI 참고 의견으로만 취급해야 하며, 사람 검수의 **`‘검수 완료’`는 사람이 직접 확인했다는 뜻이지 Inkling 제안 동의가 아닙니다**.
 - **VRAM 여유 및 재현 환경 범위**: Inkling 2 Mini 구동 시 RTX 5090 피크가 `~30.3~31.2 / 32.6 GiB`에 달하므로 다른 GPU 작업과 병행할 수 없습니다. 클린 PC·컨테이너에서의 최초 재설치(특히 `vllm` nightly 빌드)는 별도 검증하지 않았습니다.
 

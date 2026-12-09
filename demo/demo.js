@@ -249,8 +249,8 @@
 
     const rowsHtml = (ft.models || [])
       .map((m) => {
-        const isV2 = m.model_id === "yolo11n_drive_v2_exp";
-        const rowCls = isV2 ? ' class="ft-highlight-row"' : "";
+        const isActive = m.model_id === state.runs.find((run) => run.run_id === state.activeRunId)?.model_id;
+        const rowCls = isActive ? ' class="ft-highlight-row"' : "";
         return `
           <tr${rowCls}>
             <td><strong>${escapeHtml(m.name)}</strong></td>
@@ -272,7 +272,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>모델 (미사용 test_v2 1,000장 · GT 12,264)</th>
+              <th>모델 (test_v3 2,000장 · GT 24,813)</th>
               <th>mAP50</th>
               <th>mAP50-95</th>
               <th>conf=0.4 Micro P / R / F1</th>
@@ -358,7 +358,7 @@
       .map((run) => {
         const activeCls = run.run_id === state.activeRunId ? " active" : "";
         const modelBadge = run.experimental
-          ? '<span class="badge badge-amber">주행 특화 v2 — 실험</span>'
+          ? `<span class="badge badge-amber">${escapeHtml(run.short_label)}</span>`
           : '<span class="badge badge-blue">기본 모델</span>';
         const rp = run.review_progress;
         let reviewBadge = "";
@@ -438,8 +438,8 @@
           ${escapeHtml(prov.timing_note || "")}
         `;
       } else {
-        provBox.classList.add("hidden");
-        provBox.textContent = "";
+        provBox.classList.toggle("hidden", !prov?.timing_note);
+        provBox.textContent = prov?.timing_note || "";
       }
     }
 
@@ -461,7 +461,7 @@
     renderKvList($("yolo-config-dl"), [
       ["model_id / 버전", `${fmtVal(yoloSum.model_id || cfg.model_id)} / ${fmtVal(yoloSum.model_version || cfg.model_version)}`],
       ["weights", fmtVal(yoloMeta.weights || cfg.model)],
-      ["SHA-256", shaVal ? `${String(shaVal).slice(0, 16)}...` : "미기록"],
+      ["SHA-256", shaVal || "미기록"],
       ["classes", yoloClasses || "-"],
       ["conf / iou", `${fmtVal(yoloMeta.conf ?? cfg.conf)} / ${fmtVal(yoloMeta.iou ?? cfg.iou)}`],
       ["imgsz / tracker", `${fmtVal(yoloMeta.imgsz ?? cfg.imgsz)} / ${fmtVal(yoloMeta.tracker || "bytetrack.yaml")}`],
@@ -1214,21 +1214,9 @@
     const runId = state.activeRunId;
     if (!runId) return;
 
-    const prefix = storagePrefix(runId);
     try {
-      const keysToRemove = [];
-      for (let i = 0; i < window.localStorage.length; i += 1) {
-        const k = window.localStorage.key(i);
-        if (k && k.startsWith(prefix)) {
-          keysToRemove.push(k);
-        }
-      }
       for (const kf of state.keyframes) {
-        const fk = frameStorageKey(runId, kf.frame_index);
-        if (!keysToRemove.includes(fk)) keysToRemove.push(fk);
-      }
-      for (const k of keysToRemove) {
-        window.localStorage.removeItem(k);
+        window.localStorage.removeItem(frameStorageKey(runId, kf.frame_index));
       }
 
       state.reviewsData = loadReviewsFromLocalStorage(runId);
@@ -1340,6 +1328,7 @@
     }
 
     renderModelSwitchBar();
+    renderFinetuneSummaryPanel();
     renderSourceMetaCard();
     renderRunsList();
     renderMetaAndSteps();

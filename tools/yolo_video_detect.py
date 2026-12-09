@@ -83,6 +83,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Probe video metadata and frame decodability without loading model/GPU",
     )
+    parser.add_argument("--frame-indices", type=int, nargs="+", help="Ordered zero-based keyframes fixed before inference")
     return parser.parse_args()
 
 
@@ -448,6 +449,12 @@ def main() -> int:
     kf_frame_indices, target_times_s = plan_keyframes(
         planned_total, video_probe["fps"], args.max_keyframes
     )
+    if args.frame_indices is not None:
+        indices = args.frame_indices
+        if indices != sorted(set(indices)) or indices[0] < 0 or indices[-1] >= planned_total:
+            raise ValueError("Explicit frame indices must be unique, ordered and within the clip")
+        kf_frame_indices = indices
+        target_times_s = [round(idx / video_probe["fps"], 6) for idx in indices]
     frame_to_kf_idx = {fidx: kidx for kidx, fidx in enumerate(kf_frame_indices)}
     print(
         f"[INFO] Planned {len(kf_frame_indices)} keyframes at frames={kf_frame_indices}, "
@@ -619,7 +626,7 @@ def main() -> int:
         "schema_version": SCHEMA_VERSION,
         "video": video_block,
         "selection": {
-            "method": "uniform_time",
+            "method": "explicit_indices" if args.frame_indices is not None else "uniform_time",
             "max_keyframes": args.max_keyframes,
             "target_times_s": target_times_s,
         },

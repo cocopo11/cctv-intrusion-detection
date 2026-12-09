@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "split_targets": {"train": 20000, "val": 1000, "test_v3": 2000},
+  "source_splits": {"train": "train", "val": "val", "test_v3": "test"},
+  "labels_zip_sha256": "7f1f9043c70a6ff0788a323cfb914aeced109a37b7150740d670a347c881394a",
+  "selection_basis": "Ground-truth boxes and attributes only. Shuffle sorted candidate stems with the fixed seed. Reserve backgrounds before foreground floors and fill.",
+  "prefix8": "stem.split('-')[0] is an estimate (추정) of sequence membership. Reserve all historical and cross-source prefixes and admit at most one image per prefix.",
+  "background_definition": "0 target-6-class GT boxes after clipping and subpixel-box removal. Other objects, including rider and traffic signs, may exist.",
+  "background_targets": {"train": 400, "val": 40, "test_v3": 79},
+  "background_rationale": "Official train has 464 six-class backgrounds. The 200 locked backgrounds leave 264 unused. Historical and cross-source prefix exclusions leave 238 candidate stems across 236 distinct prefixes. Select 200 new plus 200 locked backgrounds. Official test has 81 eligible background stems sharing 79 prefixes, so 79/2000 (3.95%) is the maximum before image integrity checks.",
+  "image_floors": {
+    "train": {"motor": 850, "bike": 1400, "bus": 2000, "truck": 3600, "person": 5000, "night": 5500, "adverse_weather": 2600, "small_object": 11000},
+    "val": {"motor": 110, "bike": 130, "bus": 140, "truck": 180, "person": 220},
+    "test_v3": {"motor": 150, "bike": 220, "bus": 280, "truck": 400, "person": 550}
+  },
+  "adverse_weather": ["rainy", "snowy", "foggy"],
+  "small_object": "Image contains at least one small target-class box.",
+  "object_size": {"resolution": [1280, 720], "small": "area < 1024 px² (32×32)", "medium": "1024 <= area < 9216 px²", "large": "area >= 9216 px² (96×96)"},
+  "max_image_fractions": {"weather": {"clear": 0.70}, "scene": {"city street": 0.80}, "timeofday": {"daytime": 0.70}},
+  "duplicates": {
+    "exact": "Equal SHA-256 of JPEG bytes.",
+    "near": "dHash64 Hamming distance <= maximum_hamming_distance, including identical perceptual hashes on different JPEG bytes.",
+    "maximum_hamming_distance": 0,
+    "handling": "Reject candidates against both historical holdouts, locked images and all accepted images. Continue within the same official split and quota. Abort on locked conflicts or shortfalls."
+  },
+  "official_test_audit": {
+    "label_name_matches": 20000,
+    "historical_test_stems_with_matching_image_fingerprints_on_record": {"seed42_test": 250, "v2_seed42_test_v2": 1000},
+    "image_member_pattern": "100k/test/<annotation name>.jpg",
+    "image_verification": "Annotation names verified offline. Check image ZIP membership, CRC, JPEG decode, dimensions and hashes at materialization.",
+    "total": {"stems": 20000, "background_stems": 139, "class_images": {"person": 6213, "bike": 1182, "car": 19776, "motor": 640, "bus": 2459, "truck": 5500}, "class_boxes": {"person": 24638, "bike": 1997, "car": 205087, "motor": 841, "bus": 3216, "truck": 8701}, "scene": {"city street": 12288, "residential": 2382, "highway": 5069, "parking lot": 108, "tunnel": 49, "undefined": 98, "gas stations": 6}},
+    "unused": {"stems": 18750, "background_stems": 89, "background_prefixes": 86},
+    "eligible": {"stems": 17074, "prefixes": 10791, "background_stems": 81, "background_prefixes": 79, "class_images": {"person": 5216, "bike": 911, "car": 16919, "motor": 436, "bus": 2014, "truck": 4712}, "class_boxes": {"person": 20555, "bike": 1506, "car": 176763, "motor": 560, "bus": 2640, "truck": 7483}, "scene": {"city street": 10404, "residential": 2049, "highway": 4440, "parking lot": 86, "undefined": 75, "gas stations": 6, "tunnel": 14}, "timeofday": {"night": 6962, "daytime": 9096, "dawn/dusk": 1016}, "weather": {"clear": 9693, "partly cloudy": 1215, "overcast": 2174, "snowy": 1114, "rainy": 973, "undefined": 1905}}
+  }
+}

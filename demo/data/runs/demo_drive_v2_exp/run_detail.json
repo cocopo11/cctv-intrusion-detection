@@ -84,7 +84,6 @@
         "status": "ok",
         "duration_s": 14.147,
         "returncode": 0,
-        "note": "원본 YOLO 실행(20261205_104237_driving_01_f41e80) 산출물",
         "source_run_id": "20261205_104237_driving_01_f41e80"
       },
       "gpu_release_after_yolo": {
@@ -101,8 +100,7 @@
         "first_attempt_ok": 5,
         "retry_recovered": 0,
         "final_failed": 0,
-        "source_run_id": "stage21_v2_5kf",
-        "note": "설명 재생성 실행(stage21_v2_5kf) 산출물"
+        "source_run_id": "stage21_v2_5kf"
       },
       "gpu_release_after_inkling": {
         "status": "ok",

@@ -3,7 +3,7 @@
   "pipeline_schema_version": "1.0",
   "default_run_id": "demo_default_coco",
   "source_run_id": "20261205_104120_driving_01_8b8f17",
-  "exported_at": "2026-12-07T05:45:12.003314+00:00",
+  "exported_at": "2026-12-09T11:11:19.424809+00:00",
   "mode": "static_public_demo",
   "sample_source": {
     "dataset": "commaai/comma2k19",
@@ -16,51 +16,50 @@
     "shared_raw_keyframes": true
   },
   "finetune_benchmark_summary": {
-    "scope": "BDD100K 2018 라벨 기반 6클래스 연구용 층화 부분집합 (train 5,000 / val 1,000 / test_v2 1,000, GT 12,264박스)",
-    "not_official_benchmark_note": "공식 BDD100K Detection 2020 벤치마크와 동일하지 않으며, 다중 객체 추적(Tracking) 정확도나 Inkling 장면 설명 정확도 개선으로 확대 해석하지 않습니다.",
+    "scope": "BDD100K 2018 통합 라벨의 6클래스 정지 이미지 부분집합 · test_v3 2,000장, GT 24,813개",
+    "not_official_benchmark_note": "공식 BDD100K Detection 2020 점수와 평가 범위가 다릅니다. 추적 및 Inkling 설명 정확도는 측정하지 않았습니다.",
     "models": [
       {
         "name": "원본 YOLO11n (COCO 기본값)",
         "model_id": "yolo11n_coco_default",
-        "map50": 0.2937,
-        "map50_95": 0.1689,
-        "precision_04": 0.8721,
-        "recall_04": 0.2931,
-        "f1_04": 0.4388,
-        "tp": 3595,
-        "fp": 527,
-        "fn": 8669
+        "map50": 0.2989,
+        "map50_95": 0.1718,
+        "precision_04": 0.8851,
+        "recall_04": 0.2926,
+        "f1_04": 0.4398,
+        "tp": 7260,
+        "fp": 942,
+        "fn": 17553
       },
       {
-        "name": "파인튜닝 v1 (1,000장)",
-        "model_id": "yolo11n_drive_v1",
-        "map50": 0.3262,
-        "map50_95": 0.1755,
-        "precision_04": 0.8375,
-        "recall_04": 0.4515,
-        "f1_04": 0.5867,
-        "tp": 5537,
-        "fp": 1074,
-        "fn": 6727
-      },
-      {
-        "name": "주행 특화 v2 — 실험 (5,000장)",
+        "name": "주행 특화 v2 — 실험",
         "model_id": "yolo11n_drive_v2_exp",
-        "map50": 0.4259,
-        "map50_95": 0.2396,
-        "precision_04": 0.8755,
-        "recall_04": 0.4938,
-        "f1_04": 0.6315,
-        "tp": 6056,
-        "fp": 861,
-        "fn": 6208
+        "map50": 0.4413,
+        "map50_95": 0.2453,
+        "precision_04": 0.8758,
+        "recall_04": 0.5011,
+        "f1_04": 0.6375,
+        "tp": 12435,
+        "fp": 1763,
+        "fn": 12378
+      },
+      {
+        "name": "주행 특화 v3 — 실험",
+        "model_id": "yolo11n_drive_v3_exp",
+        "map50": 0.478,
+        "map50_95": 0.2734,
+        "precision_04": 0.8961,
+        "recall_04": 0.5219,
+        "f1_04": 0.6596,
+        "tp": 12950,
+        "fp": 1502,
+        "fn": 11863
       }
     ],
     "known_limitations": [
-      "v2는 전체 TP가 크게 늘었지만 conf=0.4 기준 오탐(FP) 절대량도 527건→861건(+334건)으로 증가했습니다.",
-      "일부 클래스(car: 0.9205→0.8926, bicycle: 0.9091→0.7164)에서는 원본 대비 Precision 하락이 나타납니다.",
-      "motorcycle은 Recall 0.2543(FN 129/173), bicycle은 Recall 0.1912(FN 203/251)로 소형 이륜차 미탐지 한계가 남아 있습니다.",
-      "공개 샘플 영상(driving_01.mp4)에는 정답 추적 ID가 없어 추적 통계는 관측치이며, Inkling 시각-좌표 대조 오류(예: kf_00 좌측 빨간 차량)는 프롬프트 개선 후에도 남아 있습니다."
+      "v2에서 v3로 전체 FP는 1,763개에서 1,502개로 줄었지만 motorcycle Recall은 0.2450에서 0.2000으로 떨어지고 FN은 151개에서 160개로 늘었습니다.",
+      "v3의 bicycle Recall도 0.2137에 머물렀습니다.",
+      "단일 시드(seed=42)에서 학습량, 클래스·날씨 구성, 배경 비율(4% → 2%), 최적화 업데이트 수(약 4배)가 함께 바뀌어 각 요인의 효과를 분리할 수 없습니다."
     ]
   },
   "runs": [
@@ -70,6 +69,7 @@
       "short_label": "기본 모델",
       "experimental": false,
       "model_id": "yolo11n_coco_default",
+      "model_version": "yolo11n-coco-v1",
       "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
       "status": "combined_verified",
       "dry_run": false,
@@ -118,6 +118,7 @@
       "short_label": "주행 특화 v2 — 실험",
       "experimental": true,
       "model_id": "yolo11n_drive_v2_exp",
+      "model_version": "yolo11n-bdd100k-2018-v2-ep49",
       "weights_sha256": "96e4b3b1d622394d6661c6415b7bafe1b3c06299a52a958567f3b54f8c595e2c",
       "status": "combined_verified",
       "dry_run": false,
@@ -158,6 +159,55 @@
         "run_detail": "./data/runs/demo_drive_v2_exp/run_detail.json",
         "keyframes": "./data/runs/demo_drive_v2_exp/keyframes.json",
         "tracks": "./data/runs/demo_drive_v2_exp/tracks.json"
+      }
+    },
+    {
+      "run_id": "demo_drive_v3_exp",
+      "display_label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+      "short_label": "주행 특화 v3 — 실험",
+      "experimental": true,
+      "model_id": "yolo11n_drive_v3_exp",
+      "model_version": "yolo11n-bdd100k-2018-v3-ep39",
+      "weights_sha256": "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229",
+      "status": "success",
+      "dry_run": false,
+      "started_at": "2026-12-09T10:54:39.751531+00:00",
+      "finished_at": "2026-12-09T10:55:40.978822+00:00",
+      "video_name": "driving_01.mp4",
+      "video_path": "samples/driving_01.mp4",
+      "total_s": 61.227,
+      "yolo_step_s": 11.54,
+      "inkling_step_s": 48.969,
+      "total_keyframes": 5,
+      "total_detections": 5553,
+      "tracker_unique_ids": 179,
+      "inkling_first_ok": 5,
+      "inkling_retry_recovered": 0,
+      "inkling_final_failed": 0,
+      "provenance": {
+        "combined_artifacts": false,
+        "yolo_source_run_id": "yolo11n_drive_v3_exp",
+        "yolo_started_at": "2026-12-09T10:54:39.751531+00:00",
+        "inkling_source_run_id": "yolo11n_drive_v3_exp",
+        "inkling_regenerated_at": null,
+        "keyframes_sha256": "b51e85d732bbb34e21a7ff2284f14edefe5e08bc73b13cb69ed9050a13506651",
+        "raw_images_shared": true,
+        "inkling_config": {
+          "max_new_tokens": 768,
+          "retry_max_new_tokens": 896,
+          "max_retries": 1,
+          "temperature": 0.2,
+          "retry_temperature": 0.1,
+          "max_model_len": 4096,
+          "gpu_memory_utilization": 0.86,
+          "reasoning_effort": "none"
+        },
+        "timing_note": "한 영상에서 연속 실행했습니다. 전체 소요 시간은 YOLO 시작부터 Inkling 종료까지이며 두 단계 사이의 시간도 포함합니다."
+      },
+      "data_urls": {
+        "run_detail": "./data/runs/demo_drive_v3_exp/run_detail.json",
+        "keyframes": "./data/runs/demo_drive_v3_exp/keyframes.json",
+        "tracks": "./data/runs/demo_drive_v3_exp/tracks.json"
       }
     }
   ]

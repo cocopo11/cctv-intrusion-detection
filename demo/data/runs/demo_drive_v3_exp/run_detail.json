@@ -1,0 +1,330 @@
+{
+  "demo_format_version": "2.0",
+  "source_run_id": "yolo11n_drive_v3_exp",
+  "run_id": "demo_drive_v3_exp",
+  "display_label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+  "short_label": "주행 특화 v3 — 실험",
+  "experimental": true,
+  "status": "success",
+  "dry_run": false,
+  "provenance": {
+    "combined_artifacts": false,
+    "yolo_source_run_id": "yolo11n_drive_v3_exp",
+    "yolo_started_at": "2026-12-09T10:54:39.751531+00:00",
+    "inkling_source_run_id": "yolo11n_drive_v3_exp",
+    "inkling_regenerated_at": null,
+    "keyframes_sha256": "b51e85d732bbb34e21a7ff2284f14edefe5e08bc73b13cb69ed9050a13506651",
+    "raw_images_shared": true,
+    "inkling_config": {
+      "max_new_tokens": 768,
+      "retry_max_new_tokens": 896,
+      "max_retries": 1,
+      "temperature": 0.2,
+      "retry_temperature": 0.1,
+      "max_model_len": 4096,
+      "gpu_memory_utilization": 0.86,
+      "reasoning_effort": "none"
+    },
+    "timing_note": "한 영상에서 연속 실행했습니다. 전체 소요 시간은 YOLO 시작부터 Inkling 종료까지이며 두 단계 사이의 시간도 포함합니다."
+  },
+  "summary": {
+    "schema_version": "1.0",
+    "run_id": "demo_drive_v3_exp",
+    "started_at": "2026-12-09T10:54:39.751531+00:00",
+    "finished_at": "2026-12-09T10:55:40.978822+00:00",
+    "status": "success",
+    "input": {
+      "video": {
+        "path": "samples/driving_01.mp4",
+        "width": 1164,
+        "height": 874,
+        "fps": 20.0004,
+        "duration_s": 29.999,
+        "frame_count": 600,
+        "decode_first_ok": true,
+        "decode_last_ok": true,
+        "available": true,
+        "url": "./media/driving_01.mp4"
+      }
+    },
+    "config": {
+      "model_id": "yolo11n_drive_v3_exp",
+      "model_version": "yolo11n-bdd100k-2018-v3-ep39",
+      "model_label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+      "weights_sha256": "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229",
+      "classes": {
+        "0": "person",
+        "1": "bicycle",
+        "2": "car",
+        "3": "motorcycle",
+        "4": "bus",
+        "5": "truck"
+      },
+      "conf": 0.4,
+      "iou": 0.5,
+      "imgsz": 640,
+      "run_id": "demo_drive_v3_exp"
+    },
+    "steps": {
+      "yolo": {
+        "status": "ok",
+        "duration_s": 11.54,
+        "returncode": 0
+      },
+      "gpu_release_after_yolo": {
+        "status": "ok",
+        "duration_s": 0.054,
+        "memory_used_mib": 3224.0,
+        "threshold_mib": 3748.0,
+        "error": null
+      },
+      "inkling": {
+        "status": "ok",
+        "duration_s": 48.969,
+        "returncode": 0
+      },
+      "gpu_release_after_inkling": {
+        "status": "ok",
+        "duration_s": 0.052,
+        "memory_used_mib": 3223.0,
+        "threshold_mib": 3748.0,
+        "error": null
+      }
+    },
+    "timing": {
+      "yolo_step_s": 11.54,
+      "inkling_step_s": 48.969,
+      "total_s": 61.227,
+      "yolo_model_load_s": 0.1046,
+      "yolo_inference_s": 8.1639,
+      "inkling_model_load_s": 28.9086,
+      "inkling_inference_s": 10.3166
+    },
+    "gpu": {
+      "baseline_mib": 3236.0,
+      "yolo_peak_mib": 3980.0,
+      "after_yolo_mib": 3224.0,
+      "inkling_peak_mib": 30846,
+      "after_inkling_mib": 3223.0
+    }
+  },
+  "run_config": {
+    "model_id": "yolo11n_drive_v3_exp",
+    "model_version": "yolo11n-bdd100k-2018-v3-ep39",
+    "model_label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+    "weights_sha256": "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229",
+    "classes": {
+      "0": "person",
+      "1": "bicycle",
+      "2": "car",
+      "3": "motorcycle",
+      "4": "bus",
+      "5": "truck"
+    },
+    "conf": 0.4,
+    "iou": 0.5,
+    "imgsz": 640,
+    "run_id": "demo_drive_v3_exp"
+  },
+  "model_meta": {
+    "yolo": {
+      "weights": "runs/yolo_finetune/train_v3_50ep_seed42/weights/best.pt",
+      "model_id": "yolo11n_drive_v3_exp",
+      "model_version": "yolo11n-bdd100k-2018-v3-ep39",
+      "model_label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+      "weights_sha256": "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229",
+      "device": "cuda:0",
+      "imgsz": 640,
+      "conf": 0.4,
+      "iou": 0.5,
+      "tracker": "bytetrack.yaml",
+      "classes": {
+        "0": "person",
+        "1": "bicycle",
+        "2": "car",
+        "3": "motorcycle",
+        "4": "bus",
+        "5": "truck"
+      }
+    },
+    "yolo_summary": {
+      "model_id": "yolo11n_drive_v3_exp",
+      "model_version": "yolo11n-bdd100k-2018-v3-ep39",
+      "model_label": "주행 특화 v3 — 실험 (BDD100K 20k)",
+      "weights": "runs/yolo_finetune/train_v3_50ep_seed42/weights/best.pt",
+      "weights_sha256": "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229",
+      "experimental": true,
+      "legacy": false
+    },
+    "inkling": {
+      "model": {
+        "model_id": "thinkingmachines/Inkling-2-Mini",
+        "engine": "vllm",
+        "engine_version": "0.34.1rc1.dev457+g08c86d273",
+        "max_model_len": 4096,
+        "gpu_memory_utilization": 0.86,
+        "max_new_tokens": 768,
+        "reasoning_effort": "none",
+        "temperature": 0.2
+      },
+      "retry_policy": {
+        "max_retries_per_frame": 1,
+        "max_attempts_per_frame": 2,
+        "max_retries_per_run": 5,
+        "initial_max_new_tokens": 768,
+        "retry_max_new_tokens": 896,
+        "retry_temperature": 0.1,
+        "max_generated_tokens_per_run": 8320
+      },
+      "summary": {
+        "total_frames": 5,
+        "first_attempt_ok_count": 5,
+        "retry_triggered_count": 0,
+        "retry_recovered_count": 0,
+        "final_ok_count": 5,
+        "final_failed_count": 0,
+        "skipped_count": 0,
+        "total_attempts": 5,
+        "total_prompt_tokens": 8348,
+        "total_generated_tokens": 1582
+      },
+      "model_load_count": 1,
+      "model_load_s": 28.9086,
+      "total_inference_s": 10.3166,
+      "gpu": {
+        "torch_max_allocated_mib": 20000.95,
+        "nvidia_smi_baseline_mib": 3206,
+        "nvidia_smi_peak_mib": 30846
+      },
+      "frame_count": 5,
+      "first_attempt_ok_count": 5,
+      "retry_triggered_count": 0,
+      "retry_recovered_count": 0,
+      "final_ok_count": 5,
+      "final_failed_count": 0,
+      "truncated_count": 0,
+      "initial_truncated_count": 0,
+      "parse_failed_count": 0,
+      "error_count": 0,
+      "skipped_count": 0,
+      "has_degraded_inkling": false
+    }
+  },
+  "validation": {
+    "summary": null,
+    "detections": [],
+    "keyframes": [],
+    "descriptions": []
+  },
+  "video": {
+    "path": "samples/driving_01.mp4",
+    "width": 1164,
+    "height": 874,
+    "fps": 20.0004,
+    "duration_s": 29.999,
+    "frame_count": 600,
+    "decode_first_ok": true,
+    "decode_last_ok": true,
+    "available": true,
+    "url": "./media/driving_01.mp4"
+  },
+  "stats_view": {
+    "tracker_unique_ids": 179,
+    "per_class": [
+      {
+        "class": "car",
+        "detections": 5540,
+        "ids_seen_as_class": 178,
+        "majority_id_count": 178
+      },
+      {
+        "class": "person",
+        "detections": 10,
+        "ids_seen_as_class": 2,
+        "majority_id_count": 1
+      },
+      {
+        "class": "truck",
+        "detections": 3,
+        "ids_seen_as_class": 3,
+        "majority_id_count": 0
+      },
+      {
+        "class": "bicycle",
+        "detections": 0,
+        "ids_seen_as_class": 0,
+        "majority_id_count": 0
+      },
+      {
+        "class": "bus",
+        "detections": 0,
+        "ids_seen_as_class": 0,
+        "majority_id_count": 0
+      },
+      {
+        "class": "motorcycle",
+        "detections": 0,
+        "ids_seen_as_class": 0,
+        "majority_id_count": 0
+      }
+    ],
+    "class_id_sum": 183,
+    "multi_class_id_count": 4,
+    "multi_class_ids": [
+      {
+        "track_id": 27,
+        "classes": {
+          "car": 34,
+          "truck": 1
+        },
+        "first_frame": 19,
+        "last_frame": 53,
+        "frames_seen": 35
+      },
+      {
+        "track_id": 91,
+        "classes": {
+          "car": 27,
+          "person": 1
+        },
+        "first_frame": 98,
+        "last_frame": 266,
+        "frames_seen": 28
+      },
+      {
+        "track_id": 363,
+        "classes": {
+          "car": 23,
+          "truck": 1
+        },
+        "first_frame": 288,
+        "last_frame": 317,
+        "frames_seen": 24
+      },
+      {
+        "track_id": 424,
+        "classes": {
+          "car": 38,
+          "truck": 1
+        },
+        "first_frame": 422,
+        "last_frame": 462,
+        "frames_seen": 39
+      }
+    ],
+    "majority_class_counts": {
+      "car": 178,
+      "person": 1
+    },
+    "short_tracks_le_5": 54,
+    "track_length": {
+      "min": 1,
+      "median": 14.0,
+      "max": 533
+    },
+    "detections_without_track_id": 0,
+    "frames_processed": 600,
+    "frames_with_detections": 597,
+    "total_detections": 5553
+  }
+}

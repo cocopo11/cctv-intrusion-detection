@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -119,7 +120,7 @@ class PublicDemoExportTests(unittest.TestCase):
             for s in default_multi_model_specs(REPO_ROOT)
         )
         and SOURCE_VIDEO.is_file(),
-        "Verified default and v2 real GPU runs are required for multi-model export test.",
+        "Verified original, v2 and v3 real GPU runs are required for multi-model export test.",
     )
     def test_multi_model_export_isolation_provenance_and_fault_rejection(self) -> None:
         specs = default_multi_model_specs(REPO_ROOT)
@@ -134,19 +135,42 @@ class PublicDemoExportTests(unittest.TestCase):
                 backup_dir=tmp_root / "backup",
             )
             self.assertEqual(res["demo_format_version"], MULTI_DEMO_FORMAT_VERSION)
-            self.assertEqual(res["runs_exported"], ["demo_default_coco", "demo_drive_v2_exp"])
+            self.assertEqual(res["runs_exported"], ["demo_default_coco", "demo_drive_v2_exp", "demo_drive_v3_exp"])
             self.assertTrue(res["shared_raw_keyframes"])
-            self.assertEqual(res["images_copied"], 15)  # 5 shared raw + 5 default review + 5 v2 review
+            self.assertEqual(res["images_copied"], 20)  # Five shared originals plus fifteen model-specific overlays
 
             manifest = json.loads((out_dir / "data" / "manifest.json").read_text("utf-8"))
             self.assertEqual(manifest["default_run_id"], "demo_default_coco")
-            self.assertEqual(len(manifest["runs"]), 2)
+            self.assertEqual(len(manifest["runs"]), 3)
             self.assertIn("finetune_benchmark_summary", manifest)
 
             def_detail = json.loads((out_dir / "data" / "runs" / "demo_default_coco" / "run_detail.json").read_text("utf-8"))
             v2_detail = json.loads((out_dir / "data" / "runs" / "demo_drive_v2_exp" / "run_detail.json").read_text("utf-8"))
             def_kfs = json.loads((out_dir / "data" / "runs" / "demo_default_coco" / "keyframes.json").read_text("utf-8"))
             v2_kfs = json.loads((out_dir / "data" / "runs" / "demo_drive_v2_exp" / "keyframes.json").read_text("utf-8"))
+
+            v3 = manifest["runs"][2]
+            self.assertEqual(v3["status"], "success")
+            self.assertEqual(v3["model_version"], "yolo11n-bdd100k-2018-v3-ep39")
+            self.assertEqual(v3["weights_sha256"], "6f46b4f41c33350fae079b6373ef181aeed57dde3551fa3e232961891b0d4229")
+            self.assertFalse(v3["provenance"]["combined_artifacts"])
+            self.assertEqual(v3["total_s"], 61.227)
+            self.assertEqual(v3["total_detections"], 5553)
+            self.assertEqual(v3["tracker_unique_ids"], 179)
+            self.assertEqual(v3["inkling_first_ok"], 5)
+            self.assertEqual(len(json.loads((out_dir / v3["data_urls"]["tracks"]).read_text())), 179)
+            v3_kfs = json.loads((out_dir / v3["data_urls"]["keyframes"]).read_text())
+            source = specs[2]["yolo_run_dir"]
+            original_kfs = json.loads((source / "keyframes.json").read_text())["keyframes"]
+            descriptions = json.loads((source / "inkling/descriptions.json").read_text())["frames"]
+            for frame, orig, desc, default in zip(v3_kfs, original_kfs, descriptions, def_kfs, strict=True):
+                self.assertEqual((frame["frame_index"], frame["time_s"]), (default["frame_index"], default["time_s"]))
+                self.assertEqual(frame["raw_url"], default["raw_url"])
+                self.assertIn("/demo_drive_v3_exp/review/", frame["review_url"])
+                self.assertEqual(frame["detections"], orig["detections"])
+                self.assertEqual(frame["inkling"]["review_notes"], desc["review_notes"])
+                for key in ("raw_image", "review_image"):
+                    self.assertEqual((out_dir / frame[key]).read_bytes(), (source / orig[key]).read_bytes())
 
             # Model stats & class IDs strictly isolated
             self.assertEqual(def_detail["stats_view"]["total_detections"], 3119)
@@ -190,6 +214,7 @@ class PublicDemoExportTests(unittest.TestCase):
                 bad_specs = [
                     specs[0],
                     {**specs[1], "inkling_run_dir": fault_dir},
+                    specs[2],
                 ]
                 with self.assertRaises(ValueError):
                     export_multi_model_public_demo(
@@ -198,6 +223,83 @@ class PublicDemoExportTests(unittest.TestCase):
                         out_dir=tmp_root / "demo_bad",
                         project_root=REPO_ROOT,
                     )
+
+
+    def test_failed_install_restores_previous_bundle(self) -> None:
+        from export_public_demo import _install_staged_bundle
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "demo/data"
+            frames = root / "demo/media/keyframes"
+            backup = root / "backup"
+            for target, name in ((data, "data"), (frames, "media_keyframes")):
+                target.mkdir(parents=True)
+                (target / "original").write_text(name)
+                shutil.copytree(target, backup / name)
+            video = frames.parent / "driving_01.mp4"
+            video.write_bytes(b"original")
+            staged = root / "staged"
+            staged.mkdir()
+            (staged / "new").touch()
+            replacement = root / "replacement.mp4"
+            replacement.write_bytes(b"new")
+            with self.assertRaises(FileNotFoundError):
+                _install_staged_bundle(staged, root / "missing", data, frames, replacement, video, backup)
+            self.assertEqual(video.read_bytes(), b"original")
+            self.assertEqual((frames / "original").read_text(), "media_keyframes")
+            self.assertEqual((data / "original").read_text(), "data")
+            self.assertFalse((data / "new").exists())
+
+    def test_reject_embedded_private_fields(self) -> None:
+        from export_public_demo import _assert_no_forbidden_strings
+
+        for payload in ({"memo": "private"}, {"user_reviews": []}, {"note": "test memo"}):
+            with self.subTest(payload=payload), self.assertRaises(ValueError):
+                _assert_no_forbidden_strings(payload, "run_detail.json")
+
+    def test_public_bundle_without_local_runs(self) -> None:
+        bundle = REPO_ROOT / "demo"
+        manifest = json.loads((bundle / "data/manifest.json").read_text())
+        self.assertEqual(manifest["default_run_id"], "demo_default_coco")
+        self.assertEqual([r["run_id"] for r in manifest["runs"]],
+                         ["demo_default_coco", "demo_drive_v2_exp", "demo_drive_v3_exp"])
+        self.assertEqual(len(list((bundle / "media").rglob("*.mp4"))), 1)
+        self.assertEqual(len(list((bundle / "media").rglob("*.jpg"))), 20)
+        summary = manifest["finetune_benchmark_summary"]
+        self.assertIn("test_v3", summary["scope"])
+        self.assertEqual([m["tp"] + m["fn"] for m in summary["models"]], [24813] * 3)
+        for run in manifest["runs"]:
+            for url in run["data_urls"].values():
+                self.assertTrue(url.startswith("./data/runs/" + run["run_id"] + "/"))
+                self.assertTrue((bundle / url).is_file())
+
+    @unittest.skipUnless(SOURCE_VIDEO.is_file(), "Verified local sample required")
+    def test_reject_modified_media_and_private_content(self) -> None:
+        from export_public_demo import _assert_verified_video, _verify_public_result
+
+        spec = default_multi_model_specs()[-1]
+        source = spec["yolo_run_dir"]
+        if not source.is_dir():
+            self.skipTest("Verified v3 artifacts required")
+        with tempfile.TemporaryDirectory() as tmp:
+            copied = Path(tmp) / "copied"
+            shutil.copytree(source, copied)
+            model = json.loads((copied / "detections.json").read_text())["model"]
+            for field in ("model_id", "model_version", "weights_sha256"):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "identity mismatch"):
+                    _verify_public_result(spec["demo_run_id"], copied, copied, {**model, field: "unknown"})
+            for rel in ("keyframes/raw/kf_00_f000060.jpg", "inkling/descriptions.json"):
+                file = copied / rel
+                original = file.read_bytes()
+                file.write_bytes(original + b"private test memo")
+                with self.subTest(file=rel), self.assertRaisesRegex(ValueError, "artifact SHA-256 mismatch"):
+                    _verify_public_result(spec["demo_run_id"], copied, copied, model)
+                file.write_bytes(original)
+            wrong_clip = Path(tmp) / "driving_01.mp4"
+            wrong_clip.write_bytes(b"different clip")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                _assert_verified_video(wrong_clip)
 
 
 if __name__ == "__main__":
